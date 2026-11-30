@@ -8,4 +8,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 godot = { version = "0.5.6", features = ["experimental-threads"] }
-zstd = "0.14.4"
+zstd = "0.14.5"
