@@ -1,2 +1,6 @@
 [registry]
 global-min-publish-age = "1 days"
+
+[env]
+# Picked up by boring-sys and the `cmake` crate for this target only.
+CMAKE_TOOLCHAIN_FILE_x86_64_pc_windows_gnu = { value = "cmake/x86_64-pc-windows-gnu.cmake", relative = true }
