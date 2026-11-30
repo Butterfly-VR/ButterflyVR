@@ -19,17 +19,17 @@ func make_invisible() -> void:
 
 
 func create_and_join_instance() -> void:
-	var join_permissions: InstanceHandler.InstanceJoinPermission
+	var join_permissions: String
 
 	match publicity.get_selected_id():
 		0:
-			join_permissions = InstanceHandler.InstanceJoinPermission.InviteOnly
+			join_permissions = "InviteOnly"
 		1:
-			join_permissions = InstanceHandler.InstanceJoinPermission.Friends
+			join_permissions = "Friends"
 		2:
-			join_permissions = InstanceHandler.InstanceJoinPermission.FriendsOfFriends
+			join_permissions = "FriendsOfFriends"
 		3:
-			join_permissions = InstanceHandler.InstanceJoinPermission.Public
+			join_permissions = "Public"
 
 	var instance_uuid: UUID = await GlobalInstanceHandler.create_online_instance(
 		world,

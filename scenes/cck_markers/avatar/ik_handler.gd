@@ -34,7 +34,6 @@ func setup(
 			.get_bone_global_pose(values["head_bone"] as int) \
 			.basis \
 			.get_rotation_quaternion()
-	head_look_at_target.position.z -= 1
 	@warning_ignore("unsafe_cast")
 	head_look_controller.bone = values["head_bone"] as int
 	head_look_controller.target_node = head_look_controller.get_path_to(head_look_at_target)
@@ -60,6 +59,27 @@ func setup(
 	}
 
 	state.state["ik_values"] = state_values
+	
+	@warning_ignore("unsafe_cast")
+	var left_hand_direction:Vector3 = (target as Skeleton3D) \
+			.get_bone_global_pose(values["left_hand_bone"] as int).origin - (target as Skeleton3D) \
+			.get_bone_global_pose(values["head_bone"] as int).origin
+	var left_hand_vector:Vector2 = Vector2(left_hand_direction.x, left_hand_direction.z)
+	
+	if absf(left_hand_vector.x) > absf(left_hand_vector.y):
+		if left_hand_vector.x > 0:
+			state.state["left_hand_vector"] = Vector2(1, 0)
+			head_look_at_target.position.z += 1
+		else:
+			state.state["left_hand_vector"] = Vector2(-1, 0)
+			head_look_at_target.position.z -= 1
+	else:
+		if left_hand_vector.y > 0:
+			state.state["left_hand_vector"] = Vector2(0, 1)
+			head_look_at_target.position.x -= 1
+		else:
+			state.state["left_hand_vector"] = Vector2(0, -1)
+			head_look_at_target.position.x += 1
 
 
 func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[String, Variant]:

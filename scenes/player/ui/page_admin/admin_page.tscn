@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://ckdwdy0y7dqkq" path="res://scenes/player/ui/page_admin/user_ban_modal.gd" id="9_1hgsn"]
 [ext_resource type="Script" uid="uid://camdx6g2mmpym" path="res://scenes/player/ui/page_admin/confirm_modal.gd" id="9_3tyy0"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rqcrk"]
+
 [node name="AdminPage" type="TabContainer" unique_id=185554667]
 anchors_preset = 15
 anchor_right = 1.0
@@ -166,6 +168,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 disabled = true
 text = "Reject And Ban Author"
+
+[node name="VSeparator" type="VSeparator" parent="ContentModeration/HBoxContainer3" unique_id=369014389]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/separator = SubResource("StyleBoxEmpty_rqcrk")
+
+[node name="Button" type="Button" parent="ContentModeration/HBoxContainer3" unique_id=1936388148]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Reset"
 
 [node name="UserModeration" type="VBoxContainer" parent="." unique_id=1702720460 node_paths=PackedStringArray("text", "results_container", "user_ban_modal", "moderate_button")]
 visible = false
@@ -394,6 +406,7 @@ text = "Confirm"
 [connection signal="pressed" from="ContentModeration/HBoxContainer3/Button2" to="ContentModeration/HBoxContainer3" method="_on_button_2_pressed"]
 [connection signal="pressed" from="ContentModeration/HBoxContainer3/Button3" to="ContentModeration/HBoxContainer3" method="_on_button_3_pressed"]
 [connection signal="pressed" from="ContentModeration/HBoxContainer3/Button4" to="ContentModeration/HBoxContainer3" method="_on_button_4_pressed"]
+[connection signal="pressed" from="ContentModeration/HBoxContainer3/Button" to="ContentModeration/HBoxContainer3" method="start_reset"]
 [connection signal="pressed" from="UserModeration/HBoxContainer2/Button" to="UserModeration" method="_on_button_pressed"]
 [connection signal="pressed" from="UserModeration/HBoxContainer3/Button2" to="UserModeration" method="on_moderate"]
 [connection signal="pressed" from="UserBanModal/Panel/VBoxContainer/HBoxContainer3/HBoxContainer2/Button2" to="UserBanModal" method="cancel"]

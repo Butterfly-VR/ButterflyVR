@@ -12,19 +12,12 @@ const OFFLINE_INSTANCE_CMD_ARGUMENTS: Array[String] = [
 	"user://logs/server.log",
 ]
 
-enum InstanceJoinPermission {
-	InviteOnly,
-	Friends,
-	FriendsOfFriends,
-	Public,
-}
-
 var current_instance: UUID
 
 
 func create_online_instance(
 	world_uuid: UUID,
-	join_permission: InstanceJoinPermission,
+	join_permission: String,
 	anyone_can_invite: bool,
 	is_gameserver: bool,
 	instance_name: String,

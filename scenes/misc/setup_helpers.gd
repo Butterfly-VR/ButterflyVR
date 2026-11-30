@@ -310,6 +310,25 @@ static func setup_avatar(root: Node, player: Player) -> void:
 	if state.state.has("ik_values"):
 		player.head_ik_target = state.state["ik_values"]["head_target"]
 		player.head_view_offset = state.state["ik_values"]["head_view"]
+	
+	
+	if state.state.has("left_hand_vector"):
+		if state.state["left_hand_vector"] != Vector2(-1, 0):
+			if !(root is Node3D):
+				push_warning("root is not Node3D. Rotation correction cannot be applied.\
+						To fix, make the root of your avatar a rotatable node or manually \
+						face your avatar in the -z direction")
+			else:
+				var root_3d:Node3D = root as Node3D
+				match state.state["left_hand_vector"]:
+					Vector2(1, 0):
+						root_3d.rotate_y(deg_to_rad(180))
+					Vector2(0, 1):
+						root_3d.rotate_y(deg_to_rad(-90))
+					Vector2(0, -1):
+						root_3d.rotate_y(deg_to_rad(90))
+					_:
+						push_error("got invalid avatar rotation vector")
 
 	player.position.y -= (player.collider.shape as CapsuleShape3D).height / 2
 

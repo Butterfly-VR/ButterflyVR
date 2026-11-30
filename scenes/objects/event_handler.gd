@@ -413,7 +413,7 @@ class VelocityTrigger extends BaseTrigger:
 
 		last_velocity = absolute_velocity
 
-		parameters.push_back(absolute_velocity.rotated(player.rotation.y))
+		parameters.push_back(absolute_velocity.rotated(player.rotation.y).rotated(deg_to_rad(180)))
 		for target: PackedByteArray in targets:
 			if !handler.actions.has(target):
 				push_error("invalid target %s" % target)

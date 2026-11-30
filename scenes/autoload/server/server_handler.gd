@@ -88,6 +88,8 @@ func _physics_process(delta: float) -> void:
 					PackedStringArray([GlobalAccountHandler.get_token_header()]),
 				)
 				agones_sdk.shutdown()
+				OS.delay_msec(5000) # pause before quitting to help sdk
+				get_tree().quit()
 			else:
 				get_tree().quit()
 	else:
