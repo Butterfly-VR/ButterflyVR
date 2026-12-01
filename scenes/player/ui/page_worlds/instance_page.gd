@@ -72,7 +72,7 @@ func show_details(short_world: Dictionary) -> void:
 		UUID.from_String(world["creator"] as String)
 	)
 	@warning_ignore("unsafe_cast")
-	details_publicity.text = StringifyHelper.stringify_object_publicity(world["publicity"] as int)
+	details_publicity.text = world["publicity"] as String
 	@warning_ignore("unsafe_cast")
 	details_creation_time.text = Time \
 			.get_datetime_string_from_unix_time(world["created_at"] as int, true) \

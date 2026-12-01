@@ -57,9 +57,7 @@ func show_instances(world: Dictionary) -> void:
 		var player_count: int = instance["current_players"]
 		var max_players: int = instance["max_players"]
 		@warning_ignore("unsafe_cast")
-		var publicity: String = StringifyHelper.stringify_instance_publicity(
-			instance["publicity"] as int
-		)
+		var publicity: String = instance["publicity"] as String
 
 		var player_count_string: String = "%s/%s" % [player_count, max_players]
 
