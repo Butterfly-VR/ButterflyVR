@@ -1,32 +1,44 @@
 extends MessageHandler
 class_name ChatBoxManager
 
-signal new_message_sent(message:Message)
+signal new_message_sent(message: Message)
 
-var messages:Array[Message]
+var messages: Array[Message]
+
 
 class Message:
-	var player:int
-	var text:String
+	var player: PackedByteArray
+	var text: String
 
 
-func send_message(message:String) -> void:
-	while !(NetworkManager as NetNodeManager).id_ready():
-		await get_tree().physics_frame
-	var player:int = (NetworkManager as NetNodeManager).get_id()
-	send_message_final([player, message], [_get_value_type(null, 0), _get_value_type(player, 1)])
+func send_message(message_text: String) -> void:
+	var player: PackedByteArray = (await GlobalAccountHandler.get_uuid()).backing_storage
+	send_message_final(
+		[player, message_text],
+		[_get_value_type(null, 0), _get_value_type(player, 1)],
+	)
 
-func _get_value_type(_previous_value: Variant, idx: int) -> int:
+
+func _get_value_type(_previous_value: Variant, idx: int) -> TypeHelper.NetworkedValueTypes:
 	match idx:
 		0:
-			return 2
+			return TypeHelper.NetworkedValueTypes.ByteArray
 		1:
-			return 6
-	return -1
+			return TypeHelper.NetworkedValueTypes.String
+	return TypeHelper.NetworkedValueTypes.End
+
 
 func _process_message(values: Array) -> void:
-	var message:Message = Message.new()
+	var message: Message = Message.new()
 	message.player = values[0]
 	message.text = values[1]
 	new_message_sent.emit(message)
 	messages.append(message)
+
+
+func _clean_message(values: Array) -> Array:
+	@warning_ignore("unsafe_cast")
+	if (values[1] as String).length() > 2048:
+		@warning_ignore("unsafe_cast")
+		values[1] = (values[1] as String).substr(0, 2048)
+	return values

@@ -1,56 +1,55 @@
+@tool
 extends Node3D
+class_name Previewer
 
-@export var list:VBoxContainer
-var avatar:int = -1
-var new_avatar:PackedScene
+@export var viewport: SubViewport
+@export var camera: Camera3D
+var mutex: Mutex = Mutex.new()
 
-signal avatar_preview_loaded
 
-func _physics_process(_delta: float) -> void:
-	@warning_ignore("unsafe_property_access")
-	if avatar != list.selected_avatar:
-		for child:Node in get_children():
-			child.free()
-		@warning_ignore("unsafe_property_access")
-		avatar = list.selected_avatar
-		if avatar == 0:
-			new_avatar = preload("res://scenes/player/avatars/built in avatars/humanoid/humanoid.tscn")
-		else:
-			AvatarPackLoader.update_avatar_list()
-			var thread:Thread = Thread.new()
-			thread.start(load_avatar_on_thread.bind(avatar))
-			await avatar_preview_loaded
-			thread.wait_to_finish()
-		add_child(new_avatar.instantiate())
+func create_preview(uuid: UUID) -> void:
+	await MiscHelpers.await_lock_mutex(mutex)
+	for child: Node in get_children():
+		child.queue_free()
 
-func load_avatar_on_thread(new_avatar_idx:int) -> void:
-	if !AvatarPackLoader.avatars.has(new_avatar_idx):
-		new_avatar = preload("res://scenes/player/avatars/built in avatars/missing_avatar.tscn")
-		avatar_preview_loaded.emit()
+	rotation.y = 0
+
+	var avatar_scene: PackedScene = await GlobalDownloadHandler.get_object(
+		uuid,
+		TypeHelper.ObjectType.avatar,
+	)
+
+	if !avatar_scene:
+		push_warning("failed to load avatar %s for preview" % uuid)
 		return
-	new_avatar = load(AvatarPackLoader.avatars[new_avatar_idx].scene_path)
-	# abort if source avatar is unsafe unless unsafe loading is enabled
-	if (!check_safe(new_avatar.get_state())):
-		if !OS.get_cmdline_args().has("--unsafe-load"):
-			push_warning("***DANGER*** tried to load unsafe avatar! aborting. to override this run with \"--unsafe-load\"")
-			new_avatar = preload("res://scenes/player/avatars/built in avatars/missing_avatar.tscn")
-		else:
-			push_warning("safety check disabled: loading unsafe avatar, this is very dangerous!")
-	avatar_preview_loaded.emit.call_deferred()
 
-# checks if the scene is capable of code execution, probably not foolproof
-func check_safe(root:SceneState) -> bool:
-	# check for scripts
-	for idx:int in range(root.get_node_count()):
-		for property_idx:int in range(root.get_node_property_count(idx)):
-			if root.get_node_property_name(idx, property_idx) == "script":
-				if root.get_node_property_value(idx, property_idx) != null:
-					return false
-	return true
+	var avatar: Node = avatar_scene.instantiate()
+	add_child(avatar)
 
-func get_node_and_children_recursive(root:Node) -> Array[Node]:
-	var nodes:Array[Node]
-	for node:Node in root.get_children():
-		nodes.append_array(get_node_and_children_recursive(node))
-		nodes.append(node)
-	return nodes
+	var aabb: AABB = AABB()
+	for child: Node in SetupHelpers.get_node_and_children_recursive(avatar):
+		if child is VisualInstance3D:
+			(child as VisualInstance3D).layers = 4096 # layer 13
+			aabb = aabb.merge((child as VisualInstance3D).get_aabb())
+	var pos: Vector3 = aabb.position + (aabb.size / 2)
+
+	var candidate1: float = (
+		(aabb.size.x / 2) / absf(tan(deg_to_rad(camera.get_camera_projection().get_fov() / 2)))
+	) * 1.1
+	var fovy: float = Projection.get_fovy(
+		camera.get_camera_projection().get_fov() / 2,
+		1 / camera.get_camera_projection().get_aspect(),
+	)
+	var candidate2: float = ((aabb.size.y / 2) / absf(tan(deg_to_rad(fovy / 2)))) * 1.1
+
+	pos.z += maxf(candidate1, candidate2)
+	pos.z = -pos.z
+	camera.position = pos
+
+	await get_tree().physics_frame
+
+	mutex.unlock()
+
+
+func _process(delta: float) -> void:
+	rotation.y += 0.4 * delta

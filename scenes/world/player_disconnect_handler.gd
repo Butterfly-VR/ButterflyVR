@@ -1,21 +1,25 @@
 extends MessageHandler
 
-func on_player_left(player:int) -> void:
-	send_message_final([player], [_get_value_type(null, 0)])
 
-func _ready() -> void:
-	(NetworkManager as NetNodeManager).player_left.connect(on_player_left)
+func _physics_process(_delta: float) -> void:
+	if NetworkManager.is_server():
+		for player: PackedByteArray in NetworkManager.get_dc_clients():
+			send_message_final([player], [_get_value_type(null, 0)])
 
-func _get_value_type(_previous_value: Variant, idx: int) -> int:
+
+func _get_value_type(_previous_value: Variant, idx: int) -> TypeHelper.NetworkedValueTypes:
 	match idx:
 		0:
-			return 2
-	return -1
-func _process_message(values: Array) -> void:
-	handle_on_dc(values)
+			return TypeHelper.NetworkedValueTypes.ByteArray
+	return TypeHelper.NetworkedValueTypes.End
 
-func handle_on_dc(values: Array) -> void:
-	var player:int = values[0]
-	for node:NetworkedNode in (NetworkManager as NetNodeManager).get_networked_nodes():
-		if node.owner_id == player:
+
+func _process_message(values: Array) -> void:
+	@warning_ignore("unsafe_cast")
+	handle_on_dc(values[0] as PackedByteArray)
+
+
+func handle_on_dc(player: PackedByteArray) -> void:
+	for node: NetworkedNode in NetworkManager.get_networked_nodes():
+		if node.owner_id == player and node.has_method("_on_owner_dc"):
 			node._on_owner_dc()

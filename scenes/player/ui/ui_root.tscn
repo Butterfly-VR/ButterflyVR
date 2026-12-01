@@ -1,297 +1,190 @@
-[gd_scene load_steps=16 format=3 uid="uid://dv5d7diocohlq"]
+[gd_scene format=3 uid="uid://dv5d7diocohlq"]
 
-[ext_resource type="Script" uid="uid://benj7caxeip7f" path="res://scenes/player/ui/main_menu.gd" id="1_dfgow"]
-[ext_resource type="Script" uid="uid://c2h7be73u7n5c" path="res://scenes/player/ui/menu_selector.gd" id="2_r1u74"]
-[ext_resource type="Script" uid="uid://drofe2xcwpp3x" path="res://scenes/player/ui/chat.gd" id="3_k8goo"]
-[ext_resource type="Script" uid="uid://d3yfk875eci44" path="res://scenes/player/ui/disconnect.gd" id="3_vnics"]
-[ext_resource type="Script" uid="uid://ds7hokjkv02bh" path="res://scenes/player/ui/send_message.gd" id="4_dxony"]
-[ext_resource type="Script" uid="uid://ksrjgkewkwkw" path="res://scenes/player/ui/previewer.gd" id="6_0rwa2"]
-[ext_resource type="Script" uid="uid://gpmku2l1rcax" path="res://scenes/player/ui/avatar_list.gd" id="6_cinv8"]
-[ext_resource type="Script" uid="uid://cqan08xhfdo5p" path="res://scenes/player/ui/reload_avatars.gd" id="8_qwn86"]
+[ext_resource type="Script" uid="uid://slfwpcrumixu" path="res://scenes/player/ui/ui_access.gd" id="1_3ikpl"]
+[ext_resource type="Script" uid="uid://bqbnorj2ewbsm" path="res://scenes/player/ui/page_handler.gd" id="1_ab8o1"]
+[ext_resource type="Script" uid="uid://benj7caxeip7f" path="res://scenes/player/ui/main_menu.gd" id="1_gfrqc"]
+[ext_resource type="Script" uid="uid://c1bcblnqwgcuc" path="res://scenes/player/ui/quick_button.gd" id="2_4flen"]
+[ext_resource type="PackedScene" uid="uid://cgkfp1njd0s5g" path="res://scenes/player/ui/page_home/home_page.tscn" id="3_vskxc"]
+[ext_resource type="PackedScene" uid="uid://bw1xhp1qer3a" path="res://scenes/player/ui/page_worlds/world_page.tscn" id="4_rd5lu"]
+[ext_resource type="PackedScene" uid="uid://c2qdpk6unaxgl" path="res://scenes/player/ui/page_avatars/avatar_page.tscn" id="5_gfrqc"]
+[ext_resource type="PackedScene" uid="uid://cf3xpf7ycv3jl" path="res://scenes/player/ui/page_chat/chat_page.tscn" id="6_3ikpl"]
+[ext_resource type="PackedScene" uid="uid://opg2daisj1fm" path="res://scenes/player/ui/page_notifications/notifications_page.tscn" id="7_jcrsv"]
+[ext_resource type="PackedScene" uid="uid://do1488h54fo8r" path="res://scenes/player/ui/page_settings/settings_page.tscn" id="8_6roop"]
+[ext_resource type="PackedScene" uid="uid://knr0y1g4146x" path="res://scenes/player/ui/page_exit/exit_page.tscn" id="9_b1c3u"]
+[ext_resource type="PackedScene" uid="uid://bhnjooe7uoe25" path="res://scenes/player/ui/page_admin/admin_page.tscn" id="11_6roop"]
+[ext_resource type="Script" uid="uid://dt4v8ubj6umm" path="res://scenes/player/ui/admin_hider.gd" id="11_jcrsv"]
 
-[sub_resource type="GDScript" id="GDScript_kir8s"]
-resource_name = "mini_exit"
-script/source = "extends Button
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_jhacy"]
+color = Color(0.096204735, 0.09620475, 0.096204735, 1)
+thickness = 4
 
-func _pressed() -> void:
-	(NetworkManager as NetNodeManager).stop() # disconnect first so the server isnt waiting for timeout
-	get_tree().free() # works? idk i mean it just needs to close the game
-"
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jhacy"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0rwa2"]
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_ab8o1"]
+size = Vector2(64, 64)
 
-[sub_resource type="Sky" id="Sky_0rwa2"]
-sky_material = SubResource("ProceduralSkyMaterial_0rwa2")
-radiance_size = 1
+[node name="UIRoot" type="CanvasLayer" unique_id=1781355510]
+script = ExtResource("1_3ikpl")
 
-[sub_resource type="Environment" id="Environment_0rwa2"]
-background_mode = 2
-background_energy_multiplier = 3.0
-sky = SubResource("Sky_0rwa2")
-
-[sub_resource type="World3D" id="World3D_r7ky6"]
-environment = SubResource("Environment_0rwa2")
-
-[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_0rwa2"]
-
-[sub_resource type="ViewportTexture" id="ViewportTexture_r7ky6"]
-viewport_path = NodePath("MainMenu/VBoxContainer/Panel/Avatar/Preview/SubViewport")
-
-[node name="UIRoot" type="CanvasLayer"]
-
-[node name="MainMenu" type="Panel" parent="."]
+[node name="menuRoot" type="VBoxContainer" parent="." unique_id=2034167860 node_paths=PackedStringArray("ui_access")]
 anchors_preset = -1
-anchor_left = 0.105729
-anchor_top = 0.160185
-anchor_right = 0.894792
-anchor_bottom = 0.839815
+anchor_left = 0.15
+anchor_top = 0.1
+anchor_right = 0.85
+anchor_bottom = 0.9
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_dfgow")
+script = ExtResource("1_gfrqc")
+ui_access = NodePath("..")
 metadata/_edit_use_anchors_ = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MainMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="TabContainer" parent="MainMenu/VBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="menuRoot" unique_id=1075109949]
 layout_mode = 2
 size_flags_vertical = 3
-current_tab = 0
-tabs_visible = false
-script = ExtResource("2_r1u74")
 
-[node name="Home" type="Control" parent="MainMenu/VBoxContainer/Panel"]
+[node name="PageHandler" type="VBoxContainer" parent="menuRoot/PanelContainer" unique_id=1913614031 node_paths=PackedStringArray("page_root", "tab_container")]
 layout_mode = 2
-metadata/_tab_index = 0
+script = ExtResource("1_ab8o1")
+page_root = NodePath("PageRoot")
+tab_container = NodePath("ScrollContainer/PageNavigation/TabContainer")
 
-[node name="Label" type="Label" parent="MainMenu/VBoxContainer/Panel/Home"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "woah much home very menu"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Exit" type="Control" parent="MainMenu/VBoxContainer/Panel"]
-visible = false
-layout_mode = 2
-metadata/_tab_index = 1
-
-[node name="Button" type="Button" parent="MainMenu/VBoxContainer/Panel/Exit"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 338.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "exit"
-script = SubResource("GDScript_kir8s")
-
-[node name="Button2" type="Button" parent="MainMenu/VBoxContainer/Panel/Exit"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.000320435
-offset_top = 0.000213623
-offset_right = 0.000366211
-offset_bottom = -338.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "disconnect"
-script = ExtResource("3_vnics")
-
-[node name="Chat" type="Control" parent="MainMenu/VBoxContainer/Panel"]
-visible = false
-layout_mode = 2
-metadata/_tab_index = 2
-
-[node name="ScrollContainer" type="ScrollContainer" parent="MainMenu/VBoxContainer/Panel/Chat"]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-anchor_bottom = 0.902511
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="Chat" type="Label" parent="MainMenu/VBoxContainer/Panel/Chat/ScrollContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="menuRoot/PanelContainer/PageHandler" unique_id=784820262]
 layout_mode = 2
 size_flags_horizontal = 3
+vertical_scroll_mode = 0
+
+[node name="PageNavigation" type="HBoxContainer" parent="menuRoot/PanelContainer/PageHandler/ScrollContainer" unique_id=409236684]
+layout_mode = 2
+
+[node name="TabContainer" type="HBoxContainer" parent="menuRoot/PanelContainer/PageHandler/ScrollContainer/PageNavigation" unique_id=1602086267]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NewTab" type="Button" parent="menuRoot/PanelContainer/PageHandler/ScrollContainer/PageNavigation" unique_id=1826826657]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = " + "
+
+[node name="HSeparator" type="HSeparator" parent="menuRoot/PanelContainer/PageHandler" unique_id=1764032078]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_jhacy")
+
+[node name="PageRoot" type="ScrollContainer" parent="menuRoot/PanelContainer/PageHandler" unique_id=2067562344]
+layout_mode = 2
 size_flags_vertical = 3
-autowrap_mode = 3
-script = ExtResource("3_k8goo")
-metadata/_edit_use_anchors_ = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
 
-[node name="Control" type="Control" parent="MainMenu/VBoxContainer/Panel/Chat"]
-layout_mode = 1
-anchor_top = 0.903988
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("4_dxony")
-metadata/_edit_use_anchors_ = true
-
-[node name="LineEdit" type="LineEdit" parent="MainMenu/VBoxContainer/Panel/Chat/Control"]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.879868
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-placeholder_text = "send message..."
-max_length = 2048
-keep_editing_on_text_submit = true
-clear_button_enabled = true
-metadata/_edit_use_anchors_ = true
-
-[node name="Button" type="Button" parent="MainMenu/VBoxContainer/Panel/Chat/Control"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.879868
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_font_sizes/font_size = 40
-text = "send"
-metadata/_edit_use_anchors_ = true
-
-[node name="Avatar" type="Control" parent="MainMenu/VBoxContainer/Panel"]
-visible = false
+[node name="HSeparator" type="HSeparator" parent="menuRoot" unique_id=1094811501]
 layout_mode = 2
-metadata/_tab_index = 3
+theme_override_constants/separation = 16
+theme_override_styles/separator = SubResource("StyleBoxEmpty_jhacy")
 
-[node name="Preview" type="Panel" parent="MainMenu/VBoxContainer/Panel/Avatar"]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.247525
-anchor_bottom = 0.763663
-metadata/_edit_use_anchors_ = true
-
-[node name="SubViewport" type="SubViewport" parent="MainMenu/VBoxContainer/Panel/Avatar/Preview"]
-world_3d = SubResource("World3D_r7ky6")
-transparent_bg = true
-size = Vector2i(512, 1024)
-render_target_update_mode = 3
-
-[node name="Previewer" type="Node3D" parent="MainMenu/VBoxContainer/Panel/Avatar/Preview/SubViewport" node_paths=PackedStringArray("list")]
-script = ExtResource("6_0rwa2")
-list = NodePath("../../../AvatarList")
-
-[node name="Camera3D" type="Camera3D" parent="MainMenu/VBoxContainer/Panel/Avatar/Preview/SubViewport"]
-transform = Transform3D(1, 0, 1.74846e-07, 0, 1, 0, -1.74846e-07, 0, 1, 0, 0.7, 1)
-
-[node name="StaticBody3D" type="StaticBody3D" parent="MainMenu/VBoxContainer/Panel/Avatar/Preview/SubViewport"]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MainMenu/VBoxContainer/Panel/Avatar/Preview/SubViewport/StaticBody3D"]
-shape = SubResource("WorldBoundaryShape3D_0rwa2")
-
-[node name="TextureRect" type="TextureRect" parent="MainMenu/VBoxContainer/Panel/Avatar/Preview"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = SubResource("ViewportTexture_r7ky6")
-expand_mode = 1
-
-[node name="Button" type="Button" parent="MainMenu/VBoxContainer/Panel/Avatar"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.000660066
-anchor_top = 0.763663
-anchor_right = 0.247525
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 44
-text = "change avatar"
-metadata/_edit_use_anchors_ = true
-
-[node name="AvatarList" type="VBoxContainer" parent="MainMenu/VBoxContainer/Panel/Avatar"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.247525
-anchor_right = 1.0
-anchor_bottom = 0.763663
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("6_cinv8")
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel" type="Panel" parent="MainMenu/VBoxContainer/Panel/Avatar"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.247525
-anchor_top = 0.763663
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="Button2" type="Button" parent="MainMenu/VBoxContainer/Panel/Avatar/Panel"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.789474
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = 3.05176e-05
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 42
-text = "reload all"
-script = ExtResource("8_qwn86")
-metadata/_edit_use_anchors_ = true
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MainMenu/VBoxContainer"]
+[node name="QuickButtons" type="PanelContainer" parent="menuRoot" unique_id=1261081551]
 layout_mode = 2
-alignment = 1
 
-[node name="Button" type="Button" parent="MainMenu/VBoxContainer/HBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="menuRoot/QuickButtons" unique_id=197919763]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=2117260325 node_paths=PackedStringArray("page_handler")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
-toggle_mode = true
 text = "home"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("3_vskxc")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
 
-[node name="Button4" type="Button" parent="MainMenu/VBoxContainer/HBoxContainer"]
+[node name="Button2" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=787559579 node_paths=PackedStringArray("page_handler")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
-toggle_mode = true
-text = "avatar"
+text = "worlds"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("4_rd5lu")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
 
-[node name="Button2" type="Button" parent="MainMenu/VBoxContainer/HBoxContainer"]
+[node name="Button3" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=1414183698 node_paths=PackedStringArray("page_handler")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
-toggle_mode = true
-text = "instance chat"
+text = "avatars"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("5_gfrqc")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
 
-[node name="Button3" type="Button" parent="MainMenu/VBoxContainer/HBoxContainer"]
+[node name="Button4" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=872392838 node_paths=PackedStringArray("page_handler")]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
-toggle_mode = true
-text = "exit
-"
+text = "chat"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("6_3ikpl")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
 
-[connection signal="text_submitted" from="MainMenu/VBoxContainer/Panel/Chat/Control/LineEdit" to="MainMenu/VBoxContainer/Panel/Chat/Control" method="send"]
-[connection signal="pressed" from="MainMenu/VBoxContainer/Panel/Chat/Control/Button" to="MainMenu/VBoxContainer/Panel/Chat/Control" method="send"]
-[connection signal="pressed" from="MainMenu/VBoxContainer/Panel/Avatar/Button" to="MainMenu/VBoxContainer/Panel/Avatar/AvatarList" method="equip_avatar"]
-[connection signal="visibility_changed" from="MainMenu/VBoxContainer/Panel/Avatar/AvatarList" to="MainMenu/VBoxContainer/Panel/Avatar/AvatarList" method="update"]
-[connection signal="pressed" from="MainMenu/VBoxContainer/HBoxContainer/Button" to="MainMenu/VBoxContainer/Panel" method="change_selected_menu" binds= [0]]
-[connection signal="pressed" from="MainMenu/VBoxContainer/HBoxContainer/Button4" to="MainMenu/VBoxContainer/Panel" method="change_selected_menu" binds= [3]]
-[connection signal="pressed" from="MainMenu/VBoxContainer/HBoxContainer/Button2" to="MainMenu/VBoxContainer/Panel" method="change_selected_menu" binds= [2]]
-[connection signal="pressed" from="MainMenu/VBoxContainer/HBoxContainer/Button3" to="MainMenu/VBoxContainer/Panel" method="change_selected_menu" binds= [1]]
+[node name="Button5" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=2124773962 node_paths=PackedStringArray("page_handler")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "notifications"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("7_jcrsv")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
+
+[node name="Button9" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=195784961 node_paths=PackedStringArray("page_handler")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "admin"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("11_6roop")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
+
+[node name="Node" type="Node" parent="menuRoot/QuickButtons/HBoxContainer/Button9" unique_id=241856027]
+script = ExtResource("11_jcrsv")
+
+[node name="Button6" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=1814619449 node_paths=PackedStringArray("page_handler")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "settings"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("8_6roop")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
+
+[node name="Button7" type="Button" parent="menuRoot/QuickButtons/HBoxContainer" unique_id=1134496151 node_paths=PackedStringArray("page_handler")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "exit"
+icon = SubResource("PlaceholderTexture2D_ab8o1")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("2_4flen")
+page = ExtResource("9_b1c3u")
+page_handler = NodePath("../../../PanelContainer/PageHandler")
+
+[node name="HudRoot" type="Control" parent="." unique_id=1040830788]
+z_index = -1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[connection signal="pressed" from="menuRoot/PanelContainer/PageHandler/ScrollContainer/PageNavigation/NewTab" to="menuRoot/PanelContainer/PageHandler" method="create_tab"]

@@ -1,0 +1,12 @@
+[package]
+name = "agones-godot-rs"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+agones = "1.62.0"
+godot = "0.5.6"
+tokio = { version = "1.54.1", features = ["full"] }

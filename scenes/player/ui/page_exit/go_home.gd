@@ -1,0 +1,5 @@
+extends Button
+
+
+func _pressed() -> void:
+	await GlobalWorldHandler.disconnect_from_world()

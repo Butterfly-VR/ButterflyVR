@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["agones-godot-rs", "netnodes", "godot-lru-rust", "godot-pass", "godot-rust-queue", "godot-rust-zstd", "pck_checker"]
+
+[profile.dev]
+debug = "line-tables-only"
+lto = "off"
+
+[profile.release]
+strip = "debuginfo"
+lto = "thin"
+codegen-units = 1

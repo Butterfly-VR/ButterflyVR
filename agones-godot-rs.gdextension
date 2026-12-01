@@ -1,0 +1,10 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.6
+reloadable = true
+
+[libraries]
+linux.debug.x86_64 =     "res://rust/target/debug/libagones_godot_rs.so"
+linux.release.x86_64 =   "res://rust/target/release/libagones_godot_rs.so"
+windows.debug.x86_64 =   "res://rust/target/x86_64-pc-windows-gnu/debug/agones_godot_rs.dll"
+windows.release.x86_64 = "res://rust/target/x86_64-pc-windows-gnu/release/agones_godot_rs.dll"

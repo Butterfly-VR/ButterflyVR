@@ -1,21 +1,24 @@
 extends MessageHandler
 
-func on_player_join(player:int) -> void:
-	send_message_final([player], [_get_value_type(null, 0)])
 
-func _ready() -> void:
-	(NetworkManager as NetNodeManager).player_joined.connect(on_player_join)
+func _physics_process(_delta: float) -> void:
+	if NetworkManager.is_server():
+		for player: PackedByteArray in NetworkManager.get_new_joins():
+			send_message_final([player], [_get_value_type(null, 0)])
 
-func _get_value_type(_previous_value: Variant, idx: int) -> int:
+
+func _get_value_type(_previous_value: Variant, idx: int) -> TypeHelper.NetworkedValueTypes:
 	match idx:
 		0:
-			return 2
-	return -1
+			return TypeHelper.NetworkedValueTypes.ByteArray
+	return TypeHelper.NetworkedValueTypes.End
+
 
 func _process_message(values: Array) -> void:
-	var player_owner:int = values[0]
-	var world:WorldController = GlobalWorldAccess.current_world
-	var player:Player = preload("res://scenes/player/player.tscn").instantiate()
-	player.set_meta("owner_id", player_owner)
+	@warning_ignore("unsafe_cast")
+	var player_owner: PackedByteArray = PackedByteArray(values[0] as Array)
+	var world: WorldController = GlobalWorldHandler.current_world
+	var player: Player = preload("res://scenes/player/player.tscn").instantiate()
+	player.networker.owner_id = player_owner
 	world.add_child(player)
 	player.global_transform = world.spawn_point.global_transform

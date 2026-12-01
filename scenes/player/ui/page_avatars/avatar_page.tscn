@@ -1,0 +1,391 @@
+[gd_scene format=3 uid="uid://c2qdpk6unaxgl"]
+
+[ext_resource type="Script" uid="uid://wg87ldl2wfso" path="res://scenes/player/ui/page.gd" id="1_awhje"]
+[ext_resource type="Script" uid="uid://dpwxpwh8y3x10" path="res://scenes/player/ui/page_avatars/avatar_list.gd" id="2_2ou7c"]
+[ext_resource type="Script" uid="uid://c2d2iyuivjc8x" path="res://scenes/player/ui/page_avatars/owned_avatar_filter.gd" id="2_a3yon"]
+[ext_resource type="Script" uid="uid://bnhxoegmb208c" path="res://scenes/player/ui/page_worlds/world_tags_list.gd" id="3_5qthq"]
+[ext_resource type="Script" uid="uid://vwdpu68lc1i0" path="res://scenes/player/ui/page_avatars/avatar_details_page.gd" id="3_b27c1"]
+[ext_resource type="Script" uid="uid://c2mx38lc3cyb" path="res://scenes/player/ui/page_avatars/avatar_preview.gd" id="3_v5rxm"]
+[ext_resource type="Script" uid="uid://ksrjgkewkwkw" path="res://scenes/player/ui/previewer.gd" id="4_j5nty"]
+[ext_resource type="Script" uid="uid://cbfejau06v0jn" path="res://scenes/player/ui/page_avatars/flag_list.gd" id="5_m82ti"]
+[ext_resource type="Script" uid="uid://xdkkbmk0c8dk" path="res://scenes/player/ui/page_avatars/close_details.gd" id="5_moiu7"]
+[ext_resource type="Script" uid="uid://durvlg2r8dqq" path="res://scenes/player/ui/page_avatars/license_view.gd" id="6_qc2hn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b27c1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_moiu7"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_m82ti"]
+viewport_path = NodePath("Control/VBoxContainer2/VBoxContainer3/TextureRect/SubViewport")
+
+[sub_resource type="Environment" id="Environment_5qthq"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+
+[sub_resource type="World3D" id="World3D_b27c1"]
+environment = SubResource("Environment_5qthq")
+
+[sub_resource type="Environment" id="Environment_m82ti"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.5
+ssao_enabled = true
+glow_enabled = true
+
+[node name="AvatarPage" type="VBoxContainer" unique_id=291399223]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_awhje")
+page_name = "Avatars"
+
+[node name="Control" type="TabContainer" parent="." unique_id=1814947361]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+tabs_visible = false
+
+[node name="VBoxContainer2" type="HBoxContainer" parent="Control" unique_id=1974814060]
+layout_mode = 2
+size_flags_vertical = 3
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer2" unique_id=671844509]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FixedCatagories" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer" unique_id=255375540]
+layout_mode = 2
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories" unique_id=312730310]
+layout_mode = 2
+
+[node name="PanelContainer5" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2" unique_id=1460845619]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2/PanelContainer5" unique_id=797327780]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "Featured"
+
+[node name="PanelContainer2" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2" unique_id=1067050047]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2/PanelContainer2" unique_id=634219211 node_paths=PackedStringArray("avatar_list")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Owned"
+script = ExtResource("2_a3yon")
+avatar_list = NodePath("../../../../../TabContainer/AvatarList")
+
+[node name="PanelContainer3" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2" unique_id=1965589277]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2/PanelContainer3" unique_id=1487042667]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "Shared"
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2" unique_id=225143686]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2/PanelContainer" unique_id=1133522427]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "Favourites"
+
+[node name="PanelContainer4" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2" unique_id=88138982]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2/PanelContainer4" unique_id=822388371]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "Popular"
+
+[node name="PanelContainer6" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2" unique_id=1593982539]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer/FixedCatagories/VBoxContainer2/PanelContainer6" unique_id=118464029]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = "New"
+
+[node name="Customs" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer" unique_id=1174728129]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer2/VBoxContainer/Customs" unique_id=1045595803]
+layout_mode = 2
+
+[node name="Catagories" type="VBoxContainer" parent="Control/VBoxContainer2/VBoxContainer/Customs/VBoxContainer" unique_id=1044307398]
+layout_mode = 2
+
+[node name="Adder" type="PanelContainer" parent="Control/VBoxContainer2/VBoxContainer/Customs/VBoxContainer" unique_id=1528682431]
+layout_mode = 2
+
+[node name="Label" type="Button" parent="Control/VBoxContainer2/VBoxContainer/Customs/VBoxContainer/Adder" unique_id=1326011808]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+disabled = true
+text = " + "
+
+[node name="TabContainer" type="TabContainer" parent="Control/VBoxContainer2" unique_id=1202729836]
+layout_mode = 2
+size_flags_horizontal = 3
+current_tab = 1
+tabs_visible = false
+
+[node name="AvatarList" type="HFlowContainer" parent="Control/VBoxContainer2/TabContainer" unique_id=122960574 node_paths=PackedStringArray("avatar_previewer")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_2ou7c")
+avatar_previewer = NodePath("../../VBoxContainer3")
+metadata/_tab_index = 0
+
+[node name="AvatarDetails" type="VBoxContainer" parent="Control/VBoxContainer2/TabContainer" unique_id=458652802 node_paths=PackedStringArray("details_name", "details_description", "details_creation_time", "details_update_time", "details_size", "details_tags", "license_view_button")]
+layout_mode = 2
+script = ExtResource("3_b27c1")
+details_name = NodePath("VBoxContainer/VBoxContainer/Label2")
+details_description = NodePath("VBoxContainer/VBoxContainer/PanelContainer/MarginContainer/Label2")
+details_creation_time = NodePath("VBoxContainer/VBoxContainer/HBoxContainer2/Label2")
+details_update_time = NodePath("VBoxContainer/VBoxContainer/HBoxContainer3/Label2")
+details_size = NodePath("VBoxContainer/VBoxContainer/HBoxContainer4/Label2")
+details_tags = NodePath("VBoxContainer/VBoxContainer/HFlowContainer")
+license_view_button = NodePath("VBoxContainer/VBoxContainer/Button2")
+metadata/_tab_index = 1
+
+[node name="VBoxContainer" type="ScrollContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails" unique_id=633078678]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer" unique_id=732526549]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1648462688]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "UNNAMED"
+
+[node name="HSeparator" type="HSeparator" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1348777415]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_b27c1")
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=250928320]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/PanelContainer" unique_id=2097442071]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/PanelContainer/MarginContainer" unique_id=1247143246]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="HSeparator3" type="HSeparator" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=82178102]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_moiu7")
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1810806890]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=183824029]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "created on:"
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1056682556]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1207459867]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/HBoxContainer3" unique_id=2011048541]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "updated on:"
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/HBoxContainer3" unique_id=82923791]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1038347905]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/HBoxContainer4" unique_id=1820380004]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "size:"
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/HBoxContainer4" unique_id=353559857]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="HSeparator2" type="HSeparator" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=736723104]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_moiu7")
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1842472384]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "tags:"
+
+[node name="HFlowContainer" type="HFlowContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1427845296]
+layout_mode = 2
+script = ExtResource("3_5qthq")
+
+[node name="HSeparator4" type="HSeparator" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=545120189]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_moiu7")
+
+[node name="Button2" type="Button" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=1555977697 node_paths=PackedStringArray("panel", "license_label")]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 32
+text = "view license"
+script = ExtResource("6_qc2hn")
+panel = NodePath("../Panel")
+license_label = NodePath("../Panel/VBoxContainer/Label")
+
+[node name="Panel" type="PanelContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer" unique_id=457272163]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+metadata/_edit_use_anchors_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/Panel" unique_id=743977773]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/Panel/VBoxContainer" unique_id=246930137]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/Panel/VBoxContainer" unique_id=1363113165]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "close"
+
+[node name="HSeparator4" type="HSeparator" parent="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/Panel/VBoxContainer" unique_id=187025870]
+layout_mode = 2
+theme_override_constants/separation = 12
+theme_override_styles/separator = SubResource("StyleBoxEmpty_moiu7")
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/TabContainer/AvatarDetails" unique_id=2089056078 node_paths=PackedStringArray("details_page", "license_button")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "close"
+script = ExtResource("5_moiu7")
+details_page = NodePath("..")
+license_button = NodePath("../VBoxContainer/VBoxContainer/Button2")
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="Control/VBoxContainer2" unique_id=1335291196 node_paths=PackedStringArray("previewer", "avatar_name", "avatar_publicity", "avatar_author", "flag_list", "details_button", "equip_button", "details_page")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.4
+script = ExtResource("3_v5rxm")
+previewer = NodePath("TextureRect/SubViewport/Node3D")
+avatar_name = NodePath("Label")
+avatar_publicity = NodePath("Label2")
+avatar_author = NodePath("Label3")
+flag_list = NodePath("ScrollContainer/HFlowContainer")
+details_button = NodePath("Button")
+equip_button = NodePath("Button2")
+details_page = NodePath("../TabContainer/AvatarDetails")
+
+[node name="TextureRect" type="TextureRect" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=1054683923]
+custom_minimum_size = Vector2(256, 256)
+layout_mode = 2
+size_flags_vertical = 3
+texture = SubResource("ViewportTexture_m82ti")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SubViewport" type="SubViewport" parent="Control/VBoxContainer2/VBoxContainer3/TextureRect" unique_id=1325922295]
+world_3d = SubResource("World3D_b27c1")
+transparent_bg = true
+msaa_3d = 2
+size = Vector2i(512, 1024)
+
+[node name="Node3D" type="Node3D" parent="Control/VBoxContainer2/VBoxContainer3/TextureRect/SubViewport" unique_id=374216070 node_paths=PackedStringArray("viewport", "camera")]
+transform = Transform3D(-0.74482477, 0, -0.66725963, 0, 1, 0, 0.66725963, 0, -0.74482477, 0, 0, 0)
+script = ExtResource("4_j5nty")
+viewport = NodePath("..")
+camera = NodePath("../Camera3D")
+
+[node name="Node3D" type="Node3D" parent="Control/VBoxContainer2/VBoxContainer3/TextureRect/SubViewport/Node3D" unique_id=97176829]
+
+[node name="Camera3D" type="Camera3D" parent="Control/VBoxContainer2/VBoxContainer3/TextureRect/SubViewport" unique_id=553553929]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+keep_aspect = 0
+environment = SubResource("Environment_m82ti")
+fov = 30.0
+
+[node name="Label" type="Label" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=78319080]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "UNNAMED"
+autowrap_mode = 3
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=1169018775]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "UNNAMED"
+autowrap_mode = 3
+
+[node name="Label3" type="Label" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=161633121]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "UNNAMED"
+autowrap_mode = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=743969736]
+layout_mode = 2
+
+[node name="HFlowContainer" type="HFlowContainer" parent="Control/VBoxContainer2/VBoxContainer3/ScrollContainer" unique_id=96456450]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+script = ExtResource("5_m82ti")
+
+[node name="Button3" type="Button" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=1586128697]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+disabled = true
+text = "favourite"
+
+[node name="Button" type="Button" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=258551172]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "details"
+
+[node name="Button2" type="Button" parent="Control/VBoxContainer2/VBoxContainer3" unique_id=808160002]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "equip"
+
+[connection signal="pressed" from="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/Panel/VBoxContainer/Button" to="Control/VBoxContainer2/TabContainer/AvatarDetails/VBoxContainer/VBoxContainer/Button2" method="_pressed"]
+[connection signal="pressed" from="Control/VBoxContainer2/VBoxContainer3/Button" to="Control/VBoxContainer2/VBoxContainer3" method="on_avatar_details"]
+[connection signal="pressed" from="Control/VBoxContainer2/VBoxContainer3/Button2" to="Control/VBoxContainer2/VBoxContainer3" method="on_avatar_equip"]

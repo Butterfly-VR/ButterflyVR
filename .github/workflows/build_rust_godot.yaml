@@ -5,17 +5,15 @@ on:
   pull_request:
 
 env:
-  GODOT_VERSION: 4.4.1
+  GODOT_VERSION: 4.6.3
   EXPORT_NAME: ButterflyVR
   PROJECT_PATH: .
 
 jobs:
   rust:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-26.04
     strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
+      fail-fast: true
     steps:
       - uses: actions/checkout@v4
 
@@ -25,9 +23,9 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            rust/butteryfly-rs-module/target
-          key: ${{ runner.os }}-cargo-debug-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-debug-
+            rust/target
+          key: ubuntu-latest-cargo-debug-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ubuntu-latest-cargo-debug-
 
       - name: Install Rust
         uses: actions-rs/toolchain@v1
@@ -36,21 +34,48 @@ jobs:
           profile: minimal
           override: true
 
-      - name: Build Rust module (debug)
-        working-directory: rust/butteryfly-rs-module
+      - name: Install protobuf
+        uses: arduino/setup-protoc@v3
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add rustup target
+        working-directory: rust
+        run: rustup target add x86_64-pc-windows-gnu
+
+      - name: Add windows lib
+        working-directory: rust
+        run: sudo apt install mingw-w64
+
+      - name: Add nasm
+        working-directory: rust
+        run: sudo apt install nasm
+
+      - name: Build Rust module linux
+        working-directory: rust
         run: cargo build
 
-      - name: Upload Rust artifact
+      - name: Build Rust module windows
+        working-directory: rust
+        run: cargo build --target x86_64-pc-windows-gnu
+
+      - name: Upload Rust artifact linux
         uses: actions/upload-artifact@v4
         with:
-          name: rust-${{ matrix.os }}-debug
-          path: rust/butteryfly-rs-module/target/debug/*
+          name: rust-ubuntu-latest-debug
+          path: rust/target/debug/*.*
 
-  godot-linux:
-    runs-on: ubuntu-22.04
+      - name: Upload Rust artifact windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-windows-latest-debug
+          path: rust/target/x86_64-pc-windows-gnu/debug/*.*
+
+  godot:
+    runs-on: ubuntu-26.04
     needs: rust
     container:
-      image: barichello/godot-ci:4.4.1
+      image: barichello/godot-ci:4.6.3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,7 +85,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: rust-ubuntu-latest-debug
-          path: rust/butteryfly-rs-module/target/debug
+          path: rust/target/debug
+
+      - name: Download Windows Rust artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: rust-windows-latest-debug
+          path: rust/target/x86_64-pc-windows-gnu/debug
 
       - name: Setup Godot templates
         run: |
@@ -72,34 +103,7 @@ jobs:
           mkdir -p build/linux
           EXPORT_DIR="$(readlink -f build/linux)"
           cd $PROJECT_PATH
-          godot --headless --verbose --export-debug "Linux/X11" "$EXPORT_DIR/${EXPORT_NAME}.x86_64"
-
-      - name: Upload Godot Linux artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: godot-linux-debug
-          path: build/linux
-
-  godot-windows:
-    runs-on: ubuntu-22.04
-    needs: rust
-    container:
-      image: barichello/godot-ci:4.4.1
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: true
-
-      - name: Download Windows Rust artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: rust-windows-latest-debug
-          path: rust/butteryfly-rs-module/target/debug
-
-      - name: Setup Godot templates
-        run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          godot --headless --verbose --export-debug "Linux" "$EXPORT_DIR/${EXPORT_NAME}.x86_64"
 
       - name: Export Windows (debug)
         run: |
@@ -107,6 +111,12 @@ jobs:
           EXPORT_DIR="$(readlink -f build/windows)"
           cd $PROJECT_PATH
           godot --headless --verbose --export-debug "Windows Desktop" "$EXPORT_DIR/${EXPORT_NAME}.exe"
+
+      - name: Upload Godot Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-linux-debug
+          path: build/linux
 
       - name: Upload Godot Windows artifact
         uses: actions/upload-artifact@v4
