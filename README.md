@@ -6,13 +6,7 @@ ButterflyVR is a new open source social VR game, built with godot and rust.
 > 
 > In other words, if your looking for a game you can play this is not for you.
 ## features
-Currently ButterflyVR is very early in development and as such has minimal features. The few it does have are displayed below.
-
-**current features:**
-* Custom rust netcode using [netcode](https://github.com/benny-n/netcode) for security
-* Initial support for user created content
-* IK legs
-* Simple server with text chat and network syncing for objects and avatars
+TODO
 
 ## build instructions
 1. Clone the repo
@@ -24,7 +18,7 @@ git clone https://github.com/Butterfly-VR/ButterflyVR.git
 cd rust/butteryfly-rs-module 
 cargo build
 ```
-5. Download and open the [godot editor](https://godotengine.org/) (4.4.1)
+5. Download and open the [godot editor](https://godotengine.org/) (4.7.1)
 6. Export the project using the correct template for your platform
 ## docs
 Documentation is available within the project as godot docs, and a [wiki](https://github.com/Butterfly-VR/ButterflyVR/wiki) is available for information about the project
