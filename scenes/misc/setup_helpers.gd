@@ -44,11 +44,15 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 
 	var nodes: Array[Node] = get_node_and_children_recursive(root)
 	for node: Node in nodes:
+		if !node:
+			continue
+		
 		if is_instance_of(node, AnimationMixer):
 			if !is_animation_good(node as AnimationMixer):
-				print("removing node with bad animation tracks %s" % node)
+				push_warning("removing node with bad animation tracks %s" % node)
 				node.get_parent().remove_child(node)
 				node.queue_free()
+				continue
 			else:
 				if node is AnimationTree:
 					clean_anim_tree((node as AnimationTree).tree_root, state)
@@ -57,14 +61,15 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 
 		for group: StringName in node.get_groups():
 			if !group.begins_with("cck_"):
-				print("removed group %s from node %s" % [group, node])
+				push_warning("removed group %s from node %s" % [group, node])
 				node.remove_from_group(group)
+		
 		@warning_ignore("untyped_declaration")
-		if !NodeWhitelist.whitelisted_nodes.any(
+		if NodeWhitelist.whitelisted_nodes.all(
 			func(whitelist_item) -> bool:
-				# whitelisted_item is type GDScriptNativeClass
-				return is_instance_of(node, whitelist_item),
+				return !is_instance_of(node, whitelist_item),
 		):
+			push_warning("removing node %s with type %s as it is not whitelisted" % [node.name, node.get_class()])
 			node.get_parent().remove_child(node)
 			node.queue_free()
 			continue
@@ -141,12 +146,12 @@ static func clean_property(
 	state:SetupState
 ) -> void:
 	state.stages_started += 1
-	# todo: check if any nodes take paths that arnt NodePaths
+	
 	if property is NodePath:
 		if is_instance_of(object, Node):
 			@warning_ignore("unsafe_cast")
 			if !PathHelper.is_path_good(object as Node, root, property as NodePath):
-				print(
+				push_warning(
 					"got invalid path %s in %s.%s.%s, freeing object."
 					% [property, original_node, object, property_name]
 				)
@@ -154,7 +159,7 @@ static func clean_property(
 		else:
 			@warning_ignore("unsafe_cast")
 			if !PathHelper.is_path_good(original_node, root, property as NodePath):
-				print(
+				push_warning(
 					"got invalid path %s in %s.%s, freeing object."
 					% [property, original_node, object]
 				)
@@ -232,7 +237,7 @@ static func clean_anim_tree(untyped_node: AnimationRootNode, state:SetupState) -
 				clean_anim_tree(sub_node as AnimationRootNode, state)
 		for index: int in range(0, node.get_transition_count()):
 			if node.get_transition(index).advance_expression != "":
-				print(
+				push_warning(
 					"removing advance expression '%s' on transition with index %s inside anim tree %s"
 					% [node.get_transition(index).advance_expression, index, node]
 				)
@@ -296,6 +301,7 @@ static func setup_avatar(root: Node, player: Player) -> void:
 			func(blacklist_item: Variant) -> bool:
 				return is_instance_of(node, blacklist_item),
 		):
+			push_warning("removing blacklisted node %s with type %s" % [node.name, node.get_class()])
 			node.get_parent().remove_child(node)
 			node.queue_free()
 			continue
