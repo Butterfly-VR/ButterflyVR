@@ -123,7 +123,6 @@ func start(
 		agones_sdk = AgonesSDK.new()
 		add_child(agones_sdk)
 
-		await ready
 		await get_tree().physics_frame
 
 		var timer: Timer = Timer.new()

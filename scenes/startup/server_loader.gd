@@ -3,8 +3,6 @@ class_name ServerLoader
 
 
 static func start() -> void:
-	print("server starting up")
-
 	var key: Array[int] = []
 	key.assign(Crypto.new().generate_random_bytes(32))
 

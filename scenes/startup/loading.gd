@@ -8,16 +8,17 @@ class_name LoadingMenu
 
 var canceled:bool = false
 
-func _init() -> void:
-	if OS.get_cmdline_args().has("--server") or OS.get_cmdline_args().has("--headless"):
-		# todo: awaiting this call breaks things and im not sure why
-		@warning_ignore("missing_await")
-		ServerLoader.start()
-
 func _ready() -> void:
-	if OS.get_cmdline_args().has("--server") or OS.get_cmdline_args().has("--headless"):
+	if OS.get_cmdline_args().has("--server"):
+		print("starting in server mode")
+		var tree:SceneTree = get_tree()
 		await root.ready
+		root.remove_child(self)
 		root.queue_free()
+		await tree.physics_frame
+		print("server starting up")
+		await ServerLoader.start()
+		queue_free()
 		return
 
 	if await GlobalAccountHandler.check_token_valid():
