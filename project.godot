@@ -19,6 +19,7 @@ run/main_scene="uid://b7mhldmhnwt7w"
 config/use_custom_user_dir=true
 config/project_settings_override="user://override.cfg"
 config/features=PackedStringArray("4.6", "Forward Plus")
+run/flush_stdout_on_print=true
 config/icon="res://icon.svg"
 
 [audio]
