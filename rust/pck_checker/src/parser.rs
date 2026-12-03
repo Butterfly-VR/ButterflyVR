@@ -418,17 +418,30 @@ impl TSCNParser {
                     nom::error::ErrorKind::Tag,
                 )))
             }
-            "PackedByteArray" => combinator::recognize(sequence::delimited(
-                streaming::tag("(\""),
-                nom::multi::many0_count(branch::alt((
-                    character::streaming::alphanumeric1,
-                    streaming::tag("+"),
-                    streaming::tag("/"),
-                ))),
-                sequence::pair(
-                    combinator::recognize(nom::multi::many0_count(streaming::tag("="))),
-                    streaming::tag("\")"),
-                ),
+            "PackedByteArray" => nom::branch::alt((
+                nom::combinator::recognize(sequence::delimited(
+                    streaming::tag("(\""),
+                    nom::multi::many0_count(branch::alt((
+                        character::streaming::alphanumeric1,
+                        streaming::tag("+"),
+                        streaming::tag("/"),
+                    ))),
+                    sequence::pair(
+                        combinator::recognize(nom::multi::many0_count(streaming::tag("="))),
+                        streaming::tag("\")"),
+                    ),
+                )),
+                nom::combinator::recognize(sequence::delimited(
+                    streaming::tag("("),
+                    nom::multi::many1(nom::multi::separated_list1(
+                        streaming::tag(", "),
+                        nom::character::streaming::digit1,
+                    )),
+                    sequence::pair(
+                        combinator::recognize(nom::multi::many0_count(streaming::tag("="))),
+                        streaming::tag(")"),
+                    ),
+                )),
             ))
             .parse(str_slice),
             _ => combinator::recognize(sequence::delimited(
