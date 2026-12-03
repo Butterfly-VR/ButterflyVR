@@ -2,6 +2,7 @@ extends Node
 class_name NodeWhitelist
 
 static var whitelisted_nodes: Array = [
+	Node,
 	CanvasItem,
 	Viewport,
 	SubViewport,
