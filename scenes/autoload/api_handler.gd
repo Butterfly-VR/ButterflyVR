@@ -127,6 +127,10 @@ func activate_server_mode() -> void:
 # request handler, runs forever.
 # will call itself deferred to recreate the connection if it errors out
 func _ready() -> void:
+	if GlobalDevModeHandler.is_in_dev_mode():
+		print("connecting to dev servers")
+		target_host = "dev.butterflyvr.net"
+	
 	client = HTTPClient.new()
 	var err: Error
 	if target_port == 443:
