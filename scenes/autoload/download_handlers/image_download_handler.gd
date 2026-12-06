@@ -61,10 +61,15 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 		[200],
 		["updated_at", "image_size"],
 	)
-	
+
 	if !result[0]:
 		@warning_ignore("unsafe_call_argument")
-		MiscHelpers.log_request_error("Error while retrieving image", result[1], result[2], result[3])
+		MiscHelpers.log_request_error(
+			"Error while retrieving image",
+			result[1],
+			result[2],
+			result[3],
+		)
 		return
 
 	# todo: error handling
@@ -105,10 +110,10 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 
 
 func load_image(file: String) -> Image:
-	var png_signature:PackedByteArray = "89504E470D0A1A0A".hex_decode()
-	var jpg_signature:PackedByteArray = "FFD8FF".hex_decode()
-	var webp_signature:PackedByteArray = "52494646".hex_decode()
-	
+	var png_signature: PackedByteArray = "89504E470D0A1A0A".hex_decode()
+	var jpg_signature: PackedByteArray = "FFD8FF".hex_decode()
+	var webp_signature: PackedByteArray = "52494646".hex_decode()
+
 	var buffer: PackedByteArray = FileAccess.get_file_as_bytes(file)
 	var new_image: Image = Image.new()
 
@@ -121,7 +126,7 @@ func load_image(file: String) -> Image:
 	if buffer.slice(0, webp_signature.size()) == webp_signature:
 		if new_image.load_webp_from_buffer(buffer) == OK:
 			return new_image
-	
+
 	push_error("failed to parse image file.")
 	return null
 

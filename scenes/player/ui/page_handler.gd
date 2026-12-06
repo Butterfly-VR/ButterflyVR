@@ -16,6 +16,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_mainmenu_newtab") and !is_visible_in_tree():
 		create_tab()
 
+
 func create_tab() -> void:
 	var tab: Tab = TAB.instantiate()
 	var page: Page = DEFAULT_PAGE.instantiate()

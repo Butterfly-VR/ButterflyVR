@@ -10,7 +10,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_mainmenu_toggle") or event.is_action_pressed("ui_mainmenu_newtab"):
+	if (
+		event.is_action_pressed("ui_mainmenu_toggle")
+		or event.is_action_pressed("ui_mainmenu_newtab")
+	):
 		# newtab is handled in PageHandler
 		if visible:
 			visible = false
