@@ -59,13 +59,13 @@ func setup(
 	}
 
 	state.state["ik_values"] = state_values
-	
+
 	@warning_ignore("unsafe_cast")
-	var left_hand_direction:Vector3 = (target as Skeleton3D) \
+	var left_hand_direction: Vector3 = (target as Skeleton3D) \
 			.get_bone_global_pose(values["left_hand_bone"] as int).origin - (target as Skeleton3D) \
 			.get_bone_global_pose(values["head_bone"] as int).origin
-	var left_hand_vector:Vector2 = Vector2(left_hand_direction.x, left_hand_direction.z)
-	
+	var left_hand_vector: Vector2 = Vector2(left_hand_direction.x, left_hand_direction.z)
+
 	if absf(left_hand_vector.x) > absf(left_hand_vector.y):
 		if left_hand_vector.x > 0:
 			state.state["left_hand_vector"] = Vector2(1, 0)

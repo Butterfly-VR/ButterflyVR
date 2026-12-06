@@ -23,10 +23,10 @@ func create_online_instance(
 	instance_name: String,
 	max_players: int,
 ) -> UUID:
-	var target_fleet:String = "DevFleet" if GlobalDevModeHandler.is_in_dev_mode() else "GameserverFleet"
-	
+	var target_fleet: String = "DevFleet" if GlobalDevModeHandler.is_in_dev_mode() else "GameserverFleet"
+
 	print(target_fleet)
-	
+
 	var body_dict: Dictionary[String, Variant] = {
 		"world": world_uuid,
 		"publicity": join_permission,
@@ -34,7 +34,7 @@ func create_online_instance(
 		"is_gameserver": is_gameserver,
 		"name": instance_name,
 		"max_players": max_players,
-		"target_fleet": target_fleet
+		"target_fleet": target_fleet,
 	}
 
 	var response: Array[Variant] = await GlobalAPIHandler.make_request(

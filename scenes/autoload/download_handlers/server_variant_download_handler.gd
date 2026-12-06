@@ -25,12 +25,10 @@ func decrypt_and_load_object(
 		push_warning("falling back to base variant")
 		return await GlobalDownloadHandler.get_object(UUID.from_String(uuid), object_type)
 
-
 	if object.get_length() == 0:
 		push_warning("got empty server variant from server")
 		push_warning("falling back to base variant")
 		return await GlobalDownloadHandler.get_object(UUID.from_String(uuid), object_type)
-
 
 	var aes: AESContext = AESContext.new()
 	aes.start(AESContext.MODE_CBC_DECRYPT, key, iv)

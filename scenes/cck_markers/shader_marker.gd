@@ -8,26 +8,30 @@ func setup(
 	_state: SetupHelpers.SetupState,
 	_root: Node,
 ) -> void:
-	var material:ShaderMaterial = ShaderMaterial.new()
-	
-	var code:String = values["shader_code"]
+	var material: ShaderMaterial = ShaderMaterial.new()
+
+	var code: String = values["shader_code"]
 	if !code.begins_with("#pragma disable_preprocessor\n") or code.substr(1).contains("#"):
 		push_warning("rejecting shader (contained preprocessing instructions)")
 		return
-	
-	var shader:Shader = Shader.new()
+
+	var shader: Shader = Shader.new()
 	shader.code = code
 	material.shader = shader
-	
-	if !target.get_property_list().any(func(x:Dictionary) -> bool:
-		return x["name"] == values["target_property"] and x["class_name"] == "Mesh"):
-			push_warning("couldnt find target property for ShaderMarker")
-			return
-	
+
+	if !target.get_property_list().any(
+		func(x: Dictionary) -> bool:
+			return x["name"] == values["target_property"] and x["class_name"] == "Mesh",
+	):
+		push_warning("couldnt find target property for ShaderMarker")
+		return
+
 	@warning_ignore("unsafe_cast")
 	if (target[values["target_property"]] as Mesh).get_surface_count() > values["surface_idx"]:
 		@warning_ignore("unsafe_cast")
-		(target[values["target_property"]] as Mesh).surface_set_material(values["surface_idx"] as int, material)
+		(
+			target[values["target_property"]] as Mesh
+		).surface_set_material(values["surface_idx"] as int, material)
 
 
 func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[String, Variant]:

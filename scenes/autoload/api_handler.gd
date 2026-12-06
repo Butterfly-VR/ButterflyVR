@@ -58,6 +58,7 @@ var timeout_progress: float = 0
 var time_without_request: float = 0
 @onready var tree: SceneTree = get_tree()
 
+
 # makes a request for the handler to process, requests are handled sequentially.
 # returns a signal that can be awaited to get the response (if it is received).
 # user-agent, accept, content-type, and content-length headers are managed automatically.
@@ -124,13 +125,14 @@ func activate_server_mode() -> void:
 	GlobalAPIHandler.target_host = "butterfly-api.butterfly-api"
 	GlobalAPIHandler.restart_requested = true
 
+
 # request handler, runs forever.
 # will call itself deferred to recreate the connection if it errors out
 func _ready() -> void:
 	if GlobalDevModeHandler.is_in_dev_mode():
 		print("connecting to dev servers")
 		target_host = "dev.butterflyvr.net"
-	
+
 	client = HTTPClient.new()
 	var err: Error
 	if target_port == 443:

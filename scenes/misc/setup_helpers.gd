@@ -4,8 +4,8 @@ class_name SetupHelpers
 
 class SetupState:
 	var state: Dictionary[String, Variant]
-	var stages_started:int
-	var stages_completed:int
+	var stages_started: int
+	var stages_completed: int
 
 
 # todo: replace with iterative callback version from cck
@@ -46,7 +46,7 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 	for node: Node in nodes:
 		if !node:
 			continue
-		
+
 		if is_instance_of(node, AnimationMixer):
 			if !is_animation_good(node as AnimationMixer):
 				push_warning("removing node with bad animation tracks %s" % node)
@@ -63,13 +63,16 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 			if !group.begins_with("cck_"):
 				push_warning("removed group %s from node %s" % [group, node])
 				node.remove_from_group(group)
-		
+
 		@warning_ignore("untyped_declaration")
 		if NodeWhitelist.whitelisted_nodes.all(
 			func(whitelist_item) -> bool:
 				return !is_instance_of(node, whitelist_item),
 		):
-			push_warning("removing node %s with type %s as it is not whitelisted" % [node.name, node.get_class()])
+			push_warning(
+				"removing node %s with type %s as it is not whitelisted"
+				% [node.name, node.get_class()]
+			)
 			node.get_parent().remove_child(node)
 			node.queue_free()
 			continue
@@ -80,7 +83,6 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 		for marker: CCKMarker in cck_markers:
 			if !marker.is_allowed_on(type):
 				continue
-				
 
 			if marker.supports_multiple_copies():
 				for meta_item: StringName in node.get_meta_list():
@@ -99,12 +101,12 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 					values = marker.perform_migrations(values)
 					@warning_ignore("redundant_await")
 					await marker.setup(values, node, state, root)
-	
+
 	state.stages_completed += 1
 	root.add_child(event_handler)
 
 
-static func clean_paths(object: Object, root: Node, original_node: Node, state:SetupState) -> void:
+static func clean_paths(object: Object, root: Node, original_node: Node, state: SetupState) -> void:
 	for property: Dictionary in object.get_property_list():
 		if property["usage"] & PropertyUsageFlags.PROPERTY_USAGE_CATEGORY:
 			continue
@@ -133,7 +135,7 @@ static func clean_paths(object: Object, root: Node, original_node: Node, state:S
 					original_node,
 					root,
 					property["name"] as String,
-					state
+					state,
 				)
 
 
@@ -143,10 +145,10 @@ static func clean_property(
 	original_node: Node,
 	root: Node,
 	property_name: String,
-	state:SetupState
+	state: SetupState,
 ) -> void:
 	state.stages_started += 1
-	
+
 	if property is NodePath:
 		if is_instance_of(object, Node):
 			@warning_ignore("unsafe_cast")
@@ -183,7 +185,7 @@ static func clean_property(
 		@warning_ignore("unsafe_cast")
 		for sub: Variant in (property as Dictionary).values():
 			clean_property(sub, object, original_node, root, property_name, state)
-	
+
 	state.stages_completed += 1
 
 
@@ -210,7 +212,7 @@ static func is_animation_good(node: AnimationMixer) -> bool:
 	return true
 
 
-static func clean_anim_tree(untyped_node: AnimationRootNode, state:SetupState) -> void:
+static func clean_anim_tree(untyped_node: AnimationRootNode, state: SetupState) -> void:
 	state.stages_started += 1
 	if untyped_node is AnimationNodeBlendSpace1D:
 		var node: AnimationNodeBlendSpace1D = untyped_node
@@ -250,7 +252,7 @@ static func setup_world(root: Node) -> WorldController:
 	state.stages_started += 1
 
 	await setup_object(root, TypeHelper.ObjectType.world, state)
-	
+
 	state.stages_completed += 1
 	state.stages_started += 1
 
@@ -263,10 +265,13 @@ static func setup_world(root: Node) -> WorldController:
 		root.add_child(spawn_node)
 		world = WorldController.setup(spawn_node)
 	world.add_child(root)
-	
+
 	state.stages_completed += 1
 	if state.stages_started != state.stages_completed:
-		push_error("error while running world setup! started %s stages but only completed %s" % [state.stages_started, state.stages_completed])
+		push_error(
+			"error while running world setup! started %s stages but only completed %s"
+			% [state.stages_started, state.stages_completed]
+		)
 		world.queue_free()
 		return null
 
@@ -282,15 +287,15 @@ static func setup_avatar(root: Node, player: Player) -> void:
 	]
 
 	var state: SetupState = SetupState.new()
-	
+
 	state.stages_started += 1
-	
+
 	var combined_aabb: AABB = AABB(Vector3.ZERO, Vector3.ZERO)
 
 	state.state["player"] = player
 
 	await setup_object(root, TypeHelper.ObjectType.avatar, state)
-	
+
 	state.stages_completed += 1
 	state.stages_started += 1
 
@@ -301,7 +306,9 @@ static func setup_avatar(root: Node, player: Player) -> void:
 			func(blacklist_item: Variant) -> bool:
 				return is_instance_of(node, blacklist_item),
 		):
-			push_warning("removing blacklisted node %s with type %s" % [node.name, node.get_class()])
+			push_warning(
+				"removing blacklisted node %s with type %s" % [node.name, node.get_class()]
+			)
 			node.get_parent().remove_child(node)
 			node.queue_free()
 			continue
@@ -316,16 +323,17 @@ static func setup_avatar(root: Node, player: Player) -> void:
 	if state.state.has("ik_values"):
 		player.head_ik_target = state.state["ik_values"]["head_target"]
 		player.head_view_offset = state.state["ik_values"]["head_view"]
-	
-	
+
 	if state.state.has("left_hand_vector"):
 		if state.state["left_hand_vector"] != Vector2(-1, 0):
 			if !(root is Node3D):
-				push_warning("root is not Node3D. Rotation correction cannot be applied.\
+				push_warning(
+					"root is not Node3D. Rotation correction cannot be applied.\
 						To fix, make the root of your avatar a rotatable node or manually \
-						face your avatar in the -z direction")
+						face your avatar in the -z direction"
+				)
 			else:
-				var root_3d:Node3D = root as Node3D
+				var root_3d: Node3D = root as Node3D
 				match state.state["left_hand_vector"]:
 					Vector2(1, 0):
 						root_3d.rotate_y(deg_to_rad(180))
@@ -385,9 +393,12 @@ static func setup_avatar(root: Node, player: Player) -> void:
 		player.collider.position.y += (player.collider.shape as CapsuleShape3D).height / 2
 
 	player.position.y += (player.collider.shape as CapsuleShape3D).height / 2
-	
+
 	state.stages_completed += 1
 	if state.stages_started != state.stages_completed:
-		push_error("error while running avatar setup! started %s stages but only completed %s" % [state.stages_started, state.stages_completed])
+		push_error(
+			"error while running avatar setup! started %s stages but only completed %s"
+			% [state.stages_started, state.stages_completed]
+		)
 		root.free()
 		player.free() # todo: check this dosent break everything

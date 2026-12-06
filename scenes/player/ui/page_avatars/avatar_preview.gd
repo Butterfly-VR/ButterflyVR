@@ -76,12 +76,9 @@ func on_avatar_details() -> void:
 
 func on_avatar_equip() -> void:
 	@warning_ignore("unsafe_cast")
-	var new_avatar:UUID = UUID.from_String(avatar["id"] as String)
-	
+	var new_avatar: UUID = UUID.from_String(avatar["id"] as String)
+
 	GlobalPersistanceHandler.save_value("cache", "preload_objects", "cached_avatar", new_avatar)
-	
+
 	var avatar_handler: AvatarChangeHandler = GlobalWorldHandler.current_world.avatar_change_handler
-	avatar_handler.send_message(
-		(await GlobalAccountHandler.get_uuid()).backing_storage,
-		new_avatar,
-	)
+	avatar_handler.send_message((await GlobalAccountHandler.get_uuid()).backing_storage, new_avatar)
