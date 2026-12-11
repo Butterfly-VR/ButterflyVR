@@ -50,7 +50,7 @@ impl Queue {
     }
 
     #[func]
-    fn get(&self, index: i64) -> Variant {
+    fn read(&self, index: i64) -> Variant {
         if let Some(x) = self.inner.get(index as usize).cloned() {
             x
         } else {
@@ -63,7 +63,7 @@ impl Queue {
     }
 
     #[func]
-    fn set(&mut self, index: i64, value: Variant) {
+    fn write(&mut self, index: i64, value: Variant) {
         if let Some(slot) = self.inner.get_mut(index as usize) {
             *slot = value;
         } else {

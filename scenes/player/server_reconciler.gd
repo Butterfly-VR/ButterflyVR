@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	var closest_match_index: int = -1
 
 	for idx: int in position_history.size():
-		var current_tick_diff: Vector3 = abs(position_history.get(idx) - server_position)
+		var current_tick_diff: Vector3 = abs(position_history.read(idx) - server_position)
 		var current_tick_length_diff_squared: float = current_tick_diff.length_squared()
 
 		if current_tick_length_diff_squared > MAX_SERVER_DISAGREE_SQUARED:
@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 			current client pos %s"
 		% [
 			server_position,
-			position_history.get(closest_match_index),
+			position_history.read(closest_match_index),
 			position_history.size() - closest_match_index,
 			player.position,
 		]
