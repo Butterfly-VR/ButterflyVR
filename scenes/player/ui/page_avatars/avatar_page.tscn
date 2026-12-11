@@ -329,7 +329,7 @@ msaa_3d = 2
 size = Vector2i(512, 1024)
 
 [node name="Node3D" type="Node3D" parent="Control/VBoxContainer2/VBoxContainer3/TextureRect/SubViewport" unique_id=374216070 node_paths=PackedStringArray("viewport", "camera")]
-transform = Transform3D(-0.74482477, 0, -0.66725963, 0, 1, 0, 0.66725963, 0, -0.74482477, 0, 0, 0)
+transform = Transform3D(-0.7282533, 0, -0.68530756, 0, 1, 0, 0.68530756, 0, -0.7282533, 0, 0, 0)
 script = ExtResource("4_j5nty")
 viewport = NodePath("..")
 camera = NodePath("../Camera3D")
