@@ -13,12 +13,12 @@ TODO
 ```bash
 git clone https://github.com/Butterfly-VR/ButterflyVR.git
 ```
-3. Build the rust module, if you plan to export without debug, build with -r
+3. Build the rust project, if you plan to export without debug, build with -r
 ```bash
-cd rust/butteryfly-rs-module 
+cd rust
 cargo build
 ```
-5. Download and open the [godot editor](https://godotengine.org/) (4.7.1)
+5. Download and open the [godot editor](https://godotengine.org/) (4.8)
 6. Export the project using the correct template for your platform
 ## docs
 Documentation is available within the project as godot docs, and a [wiki](https://github.com/Butterfly-VR/ButterflyVR/wiki) is available for information about the project

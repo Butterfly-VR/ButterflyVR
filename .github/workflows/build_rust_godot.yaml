@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-26.04
     needs: rust
     container:
-      image: barichello/godot-ci:4.6.3
+      image: barichello/godot-ci:4.8
     steps:
       - uses: actions/checkout@v4
         with:
