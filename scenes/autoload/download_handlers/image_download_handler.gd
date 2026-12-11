@@ -10,7 +10,6 @@ const CACHE_FILE: String = "image_cache"
 const IMAGE_FILE_PATH: String = "user://images/%s"
 
 var backing_cache: LruCache
-var cache_lock: Mutex = Mutex.new()
 
 
 func on_save(cached_objects: Dictionary) -> void:
@@ -78,8 +77,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 	var image: Dictionary[String, int] = { }
 	image.assign(backing_cache.get(id))
 
-	await MiscHelpers.await_lock_mutex(cache_lock)
-
 	if !image.is_empty():
 		if (!FileAccess.file_exists(IMAGE_FILE_PATH % [id])) or \
 				FileAccess.get_size(IMAGE_FILE_PATH % [id]) < 1:
@@ -88,7 +85,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 		else:
 			if image.cache_time_utc >= response_values["updated_at"]:
 				backing_cache.save()
-				cache_lock.unlock()
 				return load_image(IMAGE_FILE_PATH % id)
 			else:
 				backing_cache.pop(id)
@@ -103,8 +99,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 		int(ceilf(response_values["image_size"] as float / 1024)),
 	)
 	backing_cache.save()
-
-	cache_lock.unlock()
 
 	return load_image(IMAGE_FILE_PATH % [uuid])
 

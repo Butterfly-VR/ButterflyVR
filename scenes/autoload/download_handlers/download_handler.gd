@@ -10,7 +10,6 @@ var cache_size: int = GIGABYTE * 10
 var cache_file: String = "object_cache"
 var object_file_path: String = "user://objects/%s.epck"
 var backing_cache: LruCache
-var cache_lock: Mutex = Mutex.new()
 
 
 func on_save(cached_objects: Dictionary) -> void:
@@ -95,8 +94,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> PackedScene:
 		push_warning("error in preload step, returning null")
 		return null
 
-	await MiscHelpers.await_lock_mutex(cache_lock)
-
 	var file: FileAccess = FileAccess.open(object_file_path % [id], FileAccess.READ)
 	@warning_ignore("unsafe_cast")
 	var object: PackedScene = await decrypt_and_load_object(
@@ -107,8 +104,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> PackedScene:
 		values["encryption_iv"] as PackedByteArray,
 	)
 
-	cache_lock.unlock()
-
 	return object
 
 
@@ -118,8 +113,6 @@ func preload_object(
 	updated_at: int,
 	object_size_kb: int,
 ) -> bool:
-	await MiscHelpers.await_lock_mutex(cache_lock)
-
 	var object: Dictionary[String, int] = { }
 	object.assign(backing_cache.get(id))
 	if !object.is_empty():
@@ -140,8 +133,6 @@ func preload_object(
 	@warning_ignore("unsafe_cast")
 	backing_cache.push_front(id, updated_at as int, int(ceilf(object_size_kb as float / 1024)))
 	backing_cache.save()
-
-	cache_lock.unlock()
 
 	return true
 
