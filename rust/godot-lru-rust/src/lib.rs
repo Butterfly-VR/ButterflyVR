@@ -94,7 +94,7 @@ impl LruCache {
     }
 
     #[func]
-    fn get(&mut self, uuid: String) -> Dictionary<GString, i64> {
+    fn read(&mut self, uuid: String) -> Dictionary<GString, i64> {
         let Ok(key) = Uuid::try_parse(&uuid) else {
             godot_error!("uuid was not a valid UUID");
             return Dictionary::new();

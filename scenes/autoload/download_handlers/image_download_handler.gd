@@ -75,7 +75,7 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 	var response_values: Dictionary[String, Variant] = result[4]
 
 	var image: Dictionary[String, int] = { }
-	image.assign(backing_cache.get(id))
+	image.assign(backing_cache.read(id))
 
 	if !image.is_empty():
 		if (!FileAccess.file_exists(IMAGE_FILE_PATH % [id])) or \
