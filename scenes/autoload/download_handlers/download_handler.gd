@@ -114,7 +114,7 @@ func preload_object(
 	object_size_kb: int,
 ) -> bool:
 	var object: Dictionary[String, int] = { }
-	object.assign(backing_cache.get(id))
+	object.assign(backing_cache.read(id))
 	if !object.is_empty():
 		if (!FileAccess.file_exists(object_file_path % [id])) or \
 				FileAccess.get_size(object_file_path % [id]) < 1:
