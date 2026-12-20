@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bayuo5pqfter5"]
 
-[ext_resource type="PackedScene" uid="uid://de6hhgtdqpb24" path="res://scenes/player/camera.tscn" id="1_76yq6"]
 [ext_resource type="Script" uid="uid://buy6ub3tet1g5" path="res://scenes/player/local_player_access.gd" id="1_t54nr"]
 [ext_resource type="Script" uid="uid://c5h1k5wjju5fk" path="res://scenes/player/movement_handler.gd" id="2_4c4oc"]
+[ext_resource type="Script" uid="uid://claubbn2g23t" path="res://scenes/player/camera_3d.gd" id="2_atp8i"]
 [ext_resource type="PackedScene" uid="uid://dv5d7diocohlq" path="res://scenes/player/ui/ui_root.tscn" id="2_t54nr"]
 [ext_resource type="PackedScene" uid="uid://cxa5mj38qp8iu" path="res://scenes/player/audio_handler.tscn" id="3_oaug5"]
 [ext_resource type="PackedScene" uid="uid://cyw6fgjshkt2r" path="res://scenes/player/raycaster.tscn" id="3_yag7k"]
@@ -14,9 +14,10 @@ movement_handler = NodePath("MovementHandler")
 
 [node name="Node3D" type="Node3D" parent="." unique_id=1033631845]
 
-[node name="Camera3D" parent="Node3D" unique_id=958796167 node_paths=PackedStringArray("player_access", "raycaster", "movement_handler", "rotation_center") instance=ExtResource("1_76yq6")]
+[node name="Camera3D" type="Camera3D" parent="Node3D" unique_id=958796167 node_paths=PackedStringArray("player_access", "raycaster", "movement_handler", "rotation_center")]
 current = true
 near = 0.01
+script = ExtResource("2_atp8i")
 player_access = NodePath("../..")
 raycaster = NodePath("Raycaster")
 movement_handler = NodePath("../../MovementHandler")

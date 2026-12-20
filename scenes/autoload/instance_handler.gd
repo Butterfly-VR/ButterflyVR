@@ -50,7 +50,6 @@ func create_online_instance(
 		["id"],
 	)
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"failed to create online instance",
 			result[1] as int,
@@ -59,7 +58,6 @@ func create_online_instance(
 		)
 		return null
 
-	@warning_ignore("unsafe_cast")
 	return UUID.from_String(result[4]["id"] as String)
 
 
@@ -111,7 +109,6 @@ func join_instance(instance: UUID) -> bool:
 	)
 
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"error while joining an online instance",
 			result[1] as int,
@@ -122,7 +119,7 @@ func join_instance(instance: UUID) -> bool:
 
 	var ip: String = result[4]["ip"]
 	var port: int = result[4]["port"]
-	@warning_ignore("unsafe_cast")
+
 	var identifier: PackedByteArray = PackedByteArray(result[4]["identifier"] as Array)
 
 	assert(ip.split("/")[0].is_valid_ip_address())

@@ -8,7 +8,6 @@ func setup(
 	state: SetupHelpers.SetupState,
 	_root: Node,
 ) -> void:
-	@warning_ignore("unsafe_cast")
 	state.state["collider_values"] = {
 		"radius": values["radius"] as float,
 		"height": values["height"] as float,
@@ -26,7 +25,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 			values["version"] = "2"
 			return perform_migrations(values)
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

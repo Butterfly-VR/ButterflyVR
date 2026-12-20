@@ -35,7 +35,6 @@ func start() -> void:
 
 	var t1: int = Time.get_ticks_msec()
 	if GlobalPersistanceHandler.has_value("preload_cache", "preload_objects", "cached_homeworld"):
-		@warning_ignore("unsafe_cast")
 		var homeworld: UUID = UUID.from_String(
 			GlobalPersistanceHandler.get_value(
 				"preload_cache",

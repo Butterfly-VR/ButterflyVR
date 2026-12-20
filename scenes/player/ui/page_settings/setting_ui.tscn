@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bon5ok67aoapc"]
+
+[ext_resource type="Script" uid="uid://cvxiv41shfe8j" path="res://scenes/player/ui/page_settings/setting_ui.gd" id="1_axn3l"]
+
+[node name="SettingUI" type="HBoxContainer" unique_id=1315352782 node_paths=PackedStringArray("setting_name")]
+anchors_preset = -1
+anchor_right = 0.46041667
+anchor_bottom = 0.2037037
+size_flags_horizontal = 3
+script = ExtResource("1_axn3l")
+setting_name = NodePath("Label")
+metadata/_edit_use_anchors_ = true
+
+[node name="Label" type="Label" parent="." unique_id=1261040696]
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 48

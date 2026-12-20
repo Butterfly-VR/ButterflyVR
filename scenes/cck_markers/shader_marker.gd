@@ -26,9 +26,7 @@ func setup(
 		push_warning("couldnt find target property for ShaderMarker")
 		return
 
-	@warning_ignore("unsafe_cast")
 	if (target[values["target_property"]] as Mesh).get_surface_count() > values["surface_idx"]:
-		@warning_ignore("unsafe_cast")
 		(
 			target[values["target_property"]] as Mesh
 		).surface_set_material(values["surface_idx"] as int, material)
@@ -40,7 +38,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 		current_version:
 			return values
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

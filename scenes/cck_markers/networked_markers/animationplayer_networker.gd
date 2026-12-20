@@ -1,19 +1,18 @@
 extends CCKMarker
 class_name AnimationPlayerNetworkerMarker
 
+
 func setup(
 	values: Dictionary[String, Variant],
 	target: Node,
 	_state: SetupHelpers.SetupState,
 	root: Node,
 ) -> void:
-	@warning_ignore("unsafe_cast")
 	if !PathHelper.is_path_good(target, root, values["target"] as String):
 		return
-	
-	@warning_ignore("unsafe_cast")
-	var target_node:AnimationPlayer = target.get_node(values["target"] as String)
-	var networker:AnimationPlayerNetworker = AnimationPlayerNetworker.new()
+
+	var target_node: AnimationPlayer = target.get_node(values["target"] as String)
+	var networker: AnimationPlayerNetworker = AnimationPlayerNetworker.new()
 	networker.target = target_node
 	target_node.add_child(networker)
 
@@ -24,7 +23,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 		current_version:
 			return values
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

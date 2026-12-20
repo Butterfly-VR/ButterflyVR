@@ -35,16 +35,16 @@ class Request:
 		if body != "":
 			additional_headers.push_back("Content-Length: " + str(body.to_utf8_buffer().size()))
 			additional_headers.push_back("Content-Type: application/json")
-		var singal_name: String = str(randi())
+		var signal_name: String = str(randi())
 		add_user_signal(
-			singal_name,
+			signal_name,
 			[
 				{ "name": "response_code", "type": TYPE_INT },
 				{ "name": "headers", "type": TYPE_PACKED_STRING_ARRAY },
 				{ "name": "body", "type": TYPE_STRING },
 			],
 		)
-		on_complete = Signal(self, singal_name)
+		on_complete = Signal(self, signal_name)
 
 
 var is_ready: bool = false
@@ -102,7 +102,7 @@ func handle_response(
 		if !expected_body_keys.is_empty():
 			success = false
 		return [success, response_code, error_code, error_message, response_values]
-	@warning_ignore("unsafe_cast")
+
 	var data: Dictionary = decoder.data as Dictionary
 
 	if "error_code" in data:

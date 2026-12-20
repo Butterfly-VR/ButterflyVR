@@ -12,7 +12,6 @@ func setup(
 		return
 
 	if state.state["player"].is_local:
-		@warning_ignore("unsafe_cast")
 		(
 			target as Skeleton3D
 		).set_bone_pose_scale(values["head_bone"] as int, Vector3(0.001, 0.001, 0.001))
@@ -25,16 +24,15 @@ func setup(
 	target.add_child(head_target)
 	head_target.add_child(head_look_at_target)
 
-	@warning_ignore("unsafe_cast")
 	head_target.position = (target as Skeleton3D) \
 			.get_bone_global_pose(values["head_bone"] as int) \
 			.origin
-	@warning_ignore("unsafe_cast")
+
 	head_target.quaternion = (target as Skeleton3D) \
 			.get_bone_global_pose(values["head_bone"] as int) \
 			.basis \
 			.get_rotation_quaternion()
-	@warning_ignore("unsafe_cast")
+
 	head_look_controller.bone = values["head_bone"] as int
 	head_look_controller.target_node = head_look_controller.get_path_to(head_look_at_target)
 
@@ -42,9 +40,9 @@ func setup(
 	target.add_child(head_twist_propogater)
 
 	head_twist_propogater.setting_count = 1
-	@warning_ignore("unsafe_cast")
+
 	head_twist_propogater.set_root_bone(0, values["chest_bone"] as int)
-	@warning_ignore("unsafe_cast")
+
 	head_twist_propogater.set_end_bone(0, values["head_bone"] as int)
 	head_twist_propogater.set_extend_end_bone(0, true)
 	head_twist_propogater.set_disperse_mode(0, BoneTwistDisperser3D.DISPERSE_MODE_CUSTOM)
@@ -52,7 +50,6 @@ func setup(
 	head_twist_propogater.set_joint_twist_amount.call_deferred(0, 1, 0.5)
 
 	# todo: ik nodes for vr controls
-	@warning_ignore("unsafe_cast")
 	var state_values: Dictionary[String, Variant] = {
 		"head_target": head_target,
 		"head_view": (values["head_view"] as Vector3) - head_target.position,
@@ -60,7 +57,6 @@ func setup(
 
 	state.state["ik_values"] = state_values
 
-	@warning_ignore("unsafe_cast")
 	var left_hand_direction: Vector3 = (target as Skeleton3D) \
 			.get_bone_global_pose(values["left_hand_bone"] as int).origin - (target as Skeleton3D) \
 			.get_bone_global_pose(values["head_bone"] as int).origin
@@ -88,7 +84,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 		current_version:
 			return values
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

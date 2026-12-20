@@ -1,6 +1,27 @@
 [gd_scene format=3 uid="uid://do1488h54fo8r"]
 
 [ext_resource type="Script" uid="uid://wg87ldl2wfso" path="res://scenes/player/ui/page.gd" id="1_lxlqj"]
+[ext_resource type="Script" uid="uid://h8qenqpli6wa" path="res://scenes/player/ui/page_settings/settings_catagory_button.gd" id="2_2snam"]
+[ext_resource type="PackedScene" uid="uid://bon5ok67aoapc" path="res://scenes/player/ui/page_settings/setting_ui.tscn" id="3_d0nm6"]
+[ext_resource type="Script" uid="uid://bv0tc4a7uxa0q" path="res://scenes/player/ui/page_settings/settings/max_fps.gd" id="4_4kjk1"]
+[ext_resource type="Script" uid="uid://l34pteqfsvrn" path="res://scenes/player/ui/page_settings/settings/3d_nameplate_scale.gd" id="4_tejtn"]
+[ext_resource type="Script" uid="uid://thd1velhdfa" path="res://scenes/player/ui/page_settings/settings/fullscreen.gd" id="5_nsvcm"]
+[ext_resource type="Script" uid="uid://bkpt3liaibw44" path="res://scenes/player/ui/page_settings/settings/3d_chat_scale.gd" id="5_v5ihp"]
+[ext_resource type="Script" uid="uid://b41hrjcie01e5" path="res://scenes/player/ui/page_settings/settings/mouse_sensitivity.gd" id="6_v5ihp"]
+[ext_resource type="Script" uid="uid://ccri07o3fchbu" path="res://scenes/player/ui/page_settings/settings/vsync.gd" id="6_x3xwd"]
+[ext_resource type="Script" uid="uid://c50wx4qnieogl" path="res://scenes/player/ui/page_settings/settings/streaming_vram_limit.gd" id="7_7cql0"]
+[ext_resource type="Script" uid="uid://bf3pssxfy530j" path="res://scenes/player/ui/page_settings/settings/cache_size.gd" id="7_hmk33"]
+[ext_resource type="Script" uid="uid://bf730xs530jag" path="res://scenes/player/ui/page_settings/settings/contact_shadows.gd" id="8_hk8as"]
+[ext_resource type="Script" uid="uid://drg5mjv2s8gqe" path="res://scenes/player/ui/page_settings/settings/resolution_scale.gd" id="9_resscale"]
+[ext_resource type="Script" uid="uid://dxfuvy80vnl1k" path="res://scenes/player/ui/page_settings/settings/anti_aliasing.gd" id="10_antialias"]
+[ext_resource type="Script" uid="uid://b02uurahrykpc" path="res://scenes/player/ui/page_settings/settings/reflection_resolution.gd" id="11_reflres"]
+[ext_resource type="Script" uid="uid://oc15deyypj7s" path="res://scenes/player/ui/page_settings/settings/global_illumination.gd" id="12_globalillum"]
+[ext_resource type="Script" uid="uid://532vbtjlf3ow" path="res://scenes/player/ui/page_settings/settings/ssao.gd" id="13_ssao"]
+[ext_resource type="Script" uid="uid://bhrmn5mgptl5v" path="res://scenes/player/ui/page_settings/settings/ssil.gd" id="14_ssil"]
+[ext_resource type="Script" uid="uid://ccvdvd6kgsa5m" path="res://scenes/player/ui/page_settings/settings/high_quality_ssr.gd" id="15_hqssr"]
+[ext_resource type="Script" uid="uid://dsprk465g7moj" path="res://scenes/player/ui/page_settings/settings/shadow_resolution.gd" id="16_shadowres"]
+[ext_resource type="Script" uid="uid://b60tlrwjjcenq" path="res://scenes/player/ui/page_settings/settings/shadow_prioritization.gd" id="17_shadowprio"]
+[ext_resource type="Script" uid="uid://bo7r41uqdblhs" path="res://scenes/player/ui/page_settings/settings/max_shadow_maps.gd" id="18_maxshadowmaps"]
 
 [node name="SettingsPage" type="VBoxContainer" unique_id=606468144]
 anchors_preset = 15
@@ -13,6 +34,248 @@ size_flags_vertical = 3
 script = ExtResource("1_lxlqj")
 page_name = "Settings"
 
-[node name="Label" type="Label" parent="." unique_id=601736820]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=544790331]
 layout_mode = 2
-text = "coming soon: settings"
+size_flags_vertical = 3
+
+[node name="ScrollContainer2" type="ScrollContainer" parent="HBoxContainer" unique_id=336446078]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/ScrollContainer2" unique_id=1076404978]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="HBoxContainer/ScrollContainer2/VBoxContainer" unique_id=697223439 node_paths=PackedStringArray("target", "description_display")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "General"
+script = ExtResource("2_2snam")
+target = NodePath("../../../TabContainer")
+description_display = NodePath("../../../ScrollContainer")
+
+[node name="Button2" type="Button" parent="HBoxContainer/ScrollContainer2/VBoxContainer" unique_id=708737408 node_paths=PackedStringArray("target", "description_display")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Graphics"
+script = ExtResource("2_2snam")
+target = NodePath("../../../TabContainer")
+description_display = NodePath("../../../ScrollContainer")
+catagory = 1
+
+[node name="TabContainer" type="TabContainer" parent="HBoxContainer" unique_id=831765089]
+layout_mode = 2
+size_flags_horizontal = 3
+current_tab = 0
+tabs_visible = false
+
+[node name="General" type="ScrollContainer" parent="HBoxContainer/TabContainer" unique_id=531692669]
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/TabContainer/General" unique_id=39812118]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SettingUI3" parent="HBoxContainer/TabContainer/General/VBoxContainer" unique_id=1315352782 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/General/VBoxContainer/SettingUI3" unique_id=52354778]
+script = ExtResource("4_tejtn")
+
+[node name="SettingUI2" parent="HBoxContainer/TabContainer/General/VBoxContainer" unique_id=1182213898 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/General/VBoxContainer/SettingUI2" unique_id=2129083104]
+script = ExtResource("5_v5ihp")
+
+[node name="SettingUI4" parent="HBoxContainer/TabContainer/General/VBoxContainer" unique_id=1719402383 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/General/VBoxContainer/SettingUI4" unique_id=550817384]
+script = ExtResource("6_v5ihp")
+
+[node name="SettingUI5" parent="HBoxContainer/TabContainer/General/VBoxContainer" unique_id=1887746452 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/General/VBoxContainer/SettingUI5" unique_id=113658593]
+script = ExtResource("7_hmk33")
+
+[node name="Graphics" type="ScrollContainer" parent="HBoxContainer/TabContainer" unique_id=1982539472]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/TabContainer/Graphics" unique_id=1139276125]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Display" type="PanelContainer" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer" unique_id=798288754]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Display" unique_id=597111762]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Display/VBoxContainer" unique_id=1915205631]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Display"
+horizontal_alignment = 1
+
+[node name="SettingUI2" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Display/VBoxContainer" unique_id=2013940149 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Display/VBoxContainer/SettingUI2" unique_id=529878468]
+script = ExtResource("5_nsvcm")
+
+[node name="SettingUI3" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Display/VBoxContainer" unique_id=1998016009 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Display/VBoxContainer/SettingUI3" unique_id=2051312083]
+script = ExtResource("6_x3xwd")
+
+[node name="Performance" type="PanelContainer" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer" unique_id=1329936758]
+layout_mode = 2
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance" unique_id=467800456]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=320772520]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Performance"
+horizontal_alignment = 1
+
+[node name="SettingUI" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1718505600 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI" unique_id=1143323312]
+script = ExtResource("4_4kjk1")
+
+[node name="SettingUI4" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1572704458 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI4" unique_id=59257020]
+script = ExtResource("7_7cql0")
+
+[node name="SettingUI6" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000006 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI6" unique_id=1700000106]
+script = ExtResource("9_resscale")
+
+[node name="SettingUI7" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000007 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI7" unique_id=1700000107]
+script = ExtResource("10_antialias")
+
+[node name="SettingUI8" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000008 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI8" unique_id=1700000108]
+script = ExtResource("11_reflres")
+
+[node name="SettingUI9" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000009 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI9" unique_id=1700000109]
+script = ExtResource("12_globalillum")
+
+[node name="SettingUI10" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000010 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI10" unique_id=1700000110]
+script = ExtResource("13_ssao")
+
+[node name="SettingUI11" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000011 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI11" unique_id=1700000111]
+script = ExtResource("14_ssil")
+
+[node name="SettingUI12" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1700000012 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/SettingUI12" unique_id=1700000112]
+script = ExtResource("15_hqssr")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2" unique_id=1960289571]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer" unique_id=1478037021]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Shadows"
+horizontal_alignment = 1
+
+[node name="SettingUI13" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer" unique_id=1700000013 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer/SettingUI13" unique_id=1700000113]
+script = ExtResource("16_shadowres")
+
+[node name="SettingUI14" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer" unique_id=1700000014 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer/SettingUI14" unique_id=1700000114]
+script = ExtResource("17_shadowprio")
+
+[node name="SettingUI15" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer" unique_id=1700000015 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer/SettingUI15" unique_id=1700000115]
+script = ExtResource("18_maxshadowmaps")
+
+[node name="SettingUI5" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer" unique_id=119651758 node_paths=PackedStringArray("setting", "description_container") instance=ExtResource("3_d0nm6")]
+layout_mode = 2
+setting = NodePath("Node")
+description_container = NodePath("../../../../../../../ScrollContainer")
+
+[node name="Node" type="Node" parent="HBoxContainer/TabContainer/Graphics/VBoxContainer/Performance/VBoxContainer2/VBoxContainer/SettingUI5" unique_id=504479218]
+script = ExtResource("8_hk8as")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="HBoxContainer" unique_id=578119010]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.66

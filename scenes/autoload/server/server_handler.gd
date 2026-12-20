@@ -58,7 +58,6 @@ func _physics_process(delta: float) -> void:
 			NetworkManager.reject_client(client_id)
 
 			if result[1] != 404:
-				@warning_ignore("unsafe_cast")
 				MiscHelpers.log_request_error(
 					"error while getting a client identifier",
 					result[1] as int,
@@ -66,7 +65,6 @@ func _physics_process(delta: float) -> void:
 					result[3] as String,
 				)
 
-		@warning_ignore("unsafe_cast")
 		NetworkManager.verify_client(
 			client_id,
 			UUID.from_String(result[4]["user_id"] as String).backing_storage,
@@ -135,7 +133,7 @@ func start(
 
 		while true:
 			agones_response = agones_sdk.get_gameserver_status()
-			@warning_ignore("unsafe_cast")
+
 			if "world" in (agones_response["labels"] as Dictionary).keys():
 				break
 
@@ -146,10 +144,8 @@ func start(
 
 		var port: int = agones_response["ports"]["default"]
 
-		@warning_ignore("unsafe_cast")
 		var world: UUID = UUID.from_String(agones_response["labels"]["world"] as String)
 
-		@warning_ignore("unsafe_cast")
 		var instance_token: PackedByteArray = (
 			agones_response["annotations"]["token"] as String
 		).hex_decode()
@@ -173,10 +169,8 @@ func start(
 			["id"],
 		)
 		if result[0]:
-			@warning_ignore("unsafe_cast")
 			instance_id = UUID.from_String(result[4]["id"] as String)
 		else:
-			@warning_ignore("unsafe_cast")
 			MiscHelpers.log_request_error(
 				"error while getting instance id",
 				result[1] as int,

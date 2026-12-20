@@ -25,7 +25,7 @@ var server_mode: bool = false
 
 func _enter_tree() -> void:
 	var saved_token: Array[int] = []
-	@warning_ignore("unsafe_cast")
+
 	saved_token.assign(
 		GlobalPersistanceHandler.register_value("user_login", "token", "token", []) as Array
 	)
@@ -120,7 +120,6 @@ func get_uuid() -> UUID:
 	)
 	var values: Dictionary[String, Variant] = result[4]
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"error while getting user uuid",
 			result[1] as int,
@@ -128,7 +127,7 @@ func get_uuid() -> UUID:
 			result[3] as String,
 		)
 		return UUID.new()
-	@warning_ignore("unsafe_cast")
+
 	return UUID.from_String(values["id"] as String)
 
 
@@ -183,12 +182,12 @@ func on_token_request(
 		push_error("server error when renewing token. code: ", response_code)
 		return
 	var body_json: Dictionary = JSON.parse_string(body)
-	@warning_ignore("unsafe_cast")
+
 	var response_token: Array[int] = []
-	@warning_ignore("unsafe_cast")
+
 	response_token.assign(body_json["token"] as Array)
 	if response_token.size() == 0:
 		push_error("tried to renew token but server did not reply with one")
 		return
-	@warning_ignore("unsafe_cast")
+
 	await set_token(response_token, body_json["token_expires"] as int, true)

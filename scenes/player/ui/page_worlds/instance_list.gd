@@ -37,7 +37,6 @@ func show_instances(world: Dictionary) -> void:
 	)
 
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"error while getting instances",
 			result[1] as int,
@@ -51,12 +50,11 @@ func show_instances(world: Dictionary) -> void:
 	await get_tree().physics_frame
 
 	for instance: Dictionary in result[4]["instances"]:
-		@warning_ignore("unsafe_cast")
 		var id: UUID = UUID.from_String(instance["id"] as String)
 		var instance_name: String = instance["name"]
 		var player_count: int = instance["current_players"]
 		var max_players: int = instance["max_players"]
-		@warning_ignore("unsafe_cast")
+
 		var publicity: String = instance["publicity"] as String
 
 		var player_count_string: String = "%s/%s" % [player_count, max_players]

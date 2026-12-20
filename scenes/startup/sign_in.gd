@@ -122,9 +122,9 @@ func _on_sign_up_pressed() -> void:
 	if result[0]:
 		var data: Dictionary = result[4]
 		var token: Array[int] = []
-		@warning_ignore("unsafe_cast")
+
 		token.assign(data["token"] as Array)
-		@warning_ignore("unsafe_cast")
+
 		await GlobalAccountHandler.set_token(
 			token,
 			data["token_expires"] as int,

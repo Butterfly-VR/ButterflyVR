@@ -8,31 +8,26 @@ func setup(
 	state: SetupHelpers.SetupState,
 	root: Node,
 ) -> void:
-	@warning_ignore("unsafe_cast")
 	if !PathHelper.is_path_good(target, root, values["hitbox"] as String):
 		return
-	
-	@warning_ignore("unsafe_cast")
+
 	var hitbox: CollisionObject3D = target.get_node(values["hitbox"] as String)
 	hitbox.collision_layer = hitbox.collision_layer | 4
 
 	var interactor_info: Interactor.InteractorInfo = Interactor.InteractorInfo.new()
 	interactor_info.is_valid = true
-	@warning_ignore("unsafe_cast")
+
 	interactor_info.max_click_distance = values["max_click_distance"] as float
 	interactor_info.target = target
-	@warning_ignore("unsafe_cast")
+
 	interactor_info.networked = values["networked"] as bool
-	@warning_ignore("unsafe_cast")
+
 	interactor_info.holdable = values["holdable"] as bool
 
-	@warning_ignore("unsafe_cast")
 	if values.has("highlight_mesh"):
-		@warning_ignore("unsafe_cast")
 		if !PathHelper.is_path_good(target, root, values["highlight_mesh"] as String):
 			return
 
-		@warning_ignore("unsafe_cast")
 		var highlight_mesh: MeshInstance3D = target.get_node(values["highlight_mesh"] as String)
 
 		var new_node: Highlighter = Highlighter.new()
@@ -43,9 +38,9 @@ func setup(
 		hitbox.set_meta("highlighter", new_node)
 
 	hitbox.set_meta("interactable_info", interactor_info)
-	
+
 	var handler: ObjectEventHandler = state.state["event_handler"]
-	@warning_ignore("unsafe_cast")
+
 	handler.register_trigger(
 		ObjectEventHandler
 		.InteractableTrigger
@@ -64,7 +59,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 		current_version:
 			return values
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

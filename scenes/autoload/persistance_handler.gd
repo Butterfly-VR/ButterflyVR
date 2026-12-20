@@ -7,6 +7,10 @@ const CONFIG_DIR: String = "user://config/"
 
 var config_files: Dictionary[String, ConfigFile]
 
+# when an existing entry is modified, check if hash(file) + hash(catagory) + hash(key)
+# is present and if so emit signal. dont emit if entry was erased
+var entry_listeners: Dictionary[int, Signal]
+
 
 func _init() -> void:
 	if !DirAccess.dir_exists_absolute(CONFIG_DIR):
@@ -63,6 +67,7 @@ func get_value(file_name: String, catagory: String, key: String) -> Variant:
 	return config_files[file].get_value(catagory, key)
 
 
+## returns every key value pair in a catagory
 func get_catagory(file_name: String, catagory: String) -> Dictionary[String, Variant]:
 	var file: String = CONFIG_PATH % file_name
 
@@ -76,6 +81,7 @@ func get_catagory(file_name: String, catagory: String) -> Dictionary[String, Var
 	return result
 
 
+## removes every value in a catagory
 func clear_catagory(file_name: String, catagory: String, flush: bool = true) -> void:
 	var file: String = CONFIG_PATH % file_name
 
@@ -100,6 +106,10 @@ func set_value(
 	var file: String = CONFIG_PATH % file_name
 	config_files[file].set_value(catagory, key, value)
 
+	var key_hash: int = hash(file_name) + hash(catagory) + hash(key)
+	if entry_listeners.has(key_hash):
+		entry_listeners[key_hash].emit(value)
+
 	if flush:
 		config_files[file].save(file)
 
@@ -113,14 +123,37 @@ func save_value(
 	flush: bool = true,
 ) -> void:
 	if register_value(file_name, catagory, key, value, false) != value:
-		set_value(file_name, catagory, key, value, flush)
+		set_value(file_name, catagory, key, value, false)
+	if flush:
+		flush_file(file_name)
 
 
+## creates a signal that is emitted whenever the given entry changes. you should
+## call register_value before using this to guarentee the entry exists and
+## get any preexisting value it has
+func listen_for_entry(file_name: String, catagory: String, key: String) -> Signal:
+	if !has_value(file_name, catagory, key):
+		push_error("tried to register listener for entry that didnt exist")
+		return Signal()
+	var key_hash: int = hash(file_name) + hash(catagory) + hash(key)
+	if entry_listeners.has(key_hash):
+		return entry_listeners[key_hash]
+
+	var signal_name: String = "%s/%s/%s" % [file_name, catagory, key]
+	add_user_signal(signal_name, [{ "name": "value" }])
+	var new_signal: Signal = Signal(self, signal_name)
+
+	entry_listeners[key_hash] = new_signal
+	return new_signal
+
+
+## writes all changes made to a file with flush = false
 func flush_file(file_name: String) -> void:
 	var file: String = CONFIG_PATH % file_name
 	config_files[file].save(file)
 
 
+## writes all changes made to any file with flush = false
 func flush_all() -> void:
 	for file: String in config_files.keys():
 		config_files[file].save(file)

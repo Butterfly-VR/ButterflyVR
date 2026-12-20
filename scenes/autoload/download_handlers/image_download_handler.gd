@@ -5,7 +5,7 @@ const OBJECT_INFO_ENDPOINT: String = "/api/v0/%s/%s"
 const OBJECT_IMAGE_ENDPOINT: String = "/api/v0/%s/%s/image"
 const DAY_UTC: int = 60 * 60 * 24
 const MEGABYTE: int = 1024 * 1024
-const CACHE_SIZE: int = MEGABYTE * 100
+const GIGABYTE: int = MEGABYTE * 1024
 const CACHE_FILE: String = "image_cache"
 const IMAGE_FILE_PATH: String = "user://images/%s"
 
@@ -34,7 +34,8 @@ func on_destroy(uuid: String) -> void:
 
 
 func _init() -> void:
-	backing_cache = LruCache.new_cache(CACHE_SIZE, on_save, on_load, on_destroy)
+	var cache_size:int = GIGABYTE * GlobalPersistanceHandler.register_value("settings", "cache", "cache_size", 10) * 0.1
+	backing_cache = LruCache.new_cache(cache_size, on_save, on_load, on_destroy)
 	backing_cache.load()
 
 
@@ -92,7 +93,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> Image:
 	# cache value didnt exist or was stale so we download
 	await download_object(id, type)
 
-	@warning_ignore("unsafe_cast")
 	backing_cache.push_front(
 		id,
 		response_values["updated_at"] as int,

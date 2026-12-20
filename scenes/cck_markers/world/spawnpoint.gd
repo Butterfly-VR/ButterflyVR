@@ -24,7 +24,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 			values["version"] = "2"
 			return perform_migrations(values)
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

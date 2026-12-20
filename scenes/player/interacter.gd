@@ -1,18 +1,22 @@
 extends RayCast3D
 class_name Interactor
 
-class InteractorInfo:
-	var is_valid:bool = false
-	var max_click_distance:float
-	var target:Node3D
-	var holdable:bool
-	var networked:bool
 
-var interactable_handler: InteractableHandler = GlobalWorldHandler.current_world.interactable_handler
+class InteractorInfo:
+	var is_valid: bool = false
+	var max_click_distance: float
+	var target: Node3D
+	var holdable: bool
+	var networked: bool
+
+
+var interactable_handler: InteractableHandler = GlobalWorldHandler \
+		.current_world \
+		.interactable_handler
 var wants_to_interact: bool = false
 var is_interacting: bool = false
-var last_target_path:String
-var last_target_networked:bool = false
+var last_target_path: String
+var last_target_networked: bool = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -29,29 +33,34 @@ func _physics_process(_delta: float) -> void:
 		force_raycast_update()
 		if is_colliding():
 			var collider: CollisionObject3D = get_collider()
-	
-			var collider_info: InteractorInfo = collider.get_meta("interactable_info", InteractorInfo.new())
-				
+
+			var collider_info: InteractorInfo = collider.get_meta(
+				"interactable_info",
+				InteractorInfo.new(),
+			)
+
 			if collider_info.is_valid:
 				if collider_info.max_click_distance >= 0 and \
 						pow(collider_info.max_click_distance, 2) < \
 								absf((get_collision_point() - global_position).length_squared()):
 					return
-				
-				var path:String = collider_info.target.get_path()
-				
+
+				var path: String = collider_info.target.get_path()
+
 				if collider_info.holdable:
 					last_target_path = path
 					last_target_networked = collider_info.networked
-				
+
 				if collider_info.networked:
 					interactable_handler.send_message(
 						(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
 						path,
 					)
 				else:
-					interactable_handler.player_interacted.emit((GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
-						get_node(path))
+					interactable_handler.player_interacted.emit(
+						(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
+						get_node(path),
+					)
 		return
 
 	if !(is_interacting) and !(last_target_path.is_empty()):
@@ -62,5 +71,7 @@ func _physics_process(_delta: float) -> void:
 				last_target_path,
 			)
 		else:
-			interactable_handler.player_interacted.emit((GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
-						get_node(last_target_path))
+			interactable_handler.player_interacted.emit(
+				(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
+				get_node(last_target_path),
+			)

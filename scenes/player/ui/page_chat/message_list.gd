@@ -13,7 +13,6 @@ func _ready() -> void:
 			.messages \
 			.duplicate()
 	for message: ChatBoxManager.Message in message_history:
-		@warning_ignore("unsafe_cast")
 		on_message.call_deferred(message as ChatBoxManager.Message)
 	GlobalWorldHandler.current_world.chat_box_manager.new_message_sent.connect.call_deferred(
 		on_message
