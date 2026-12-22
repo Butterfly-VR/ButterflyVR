@@ -419,6 +419,43 @@ class VelocityTrigger extends BaseTrigger:
 				push_error("invalid target %s" % target)
 				return
 			handler.new_event(handler.actions[target], parameters)
+			
+
+class InteractableTrigger extends BaseTrigger:
+	var interactable:Node
+	
+	@warning_ignore("shadowed_variable_base_class")
+	static func create(
+		interactable:Node,
+		active: bool,
+		custom_parameters: Array[Variant],
+		targets: Array[PackedByteArray],
+	) -> InteractableTrigger:
+		var x: InteractableTrigger = new()
+		x.interactable = interactable
+		x.active = active
+		x.custom_parameters = custom_parameters
+		x.targets = targets
+		return x
+
+
+	func init(handler: ObjectEventHandler) -> void:
+		GlobalWorldHandler.current_world.interactable_handler.player_interacted.connect(on_interaction.bind(handler))
+	
+	func on_interaction(player:PackedByteArray, interacted:Node, handler: ObjectEventHandler) -> void:
+		if interactable == interacted:
+			var parameters:Array[Variant] = custom_parameters.duplicate()
+			parameters.push_back(player)
+			
+			for target: PackedByteArray in targets:
+				if !handler.actions.has(target):
+					push_error("invalid target %s" % target)
+					return
+				handler.new_event(handler.actions[target], parameters)
+
+
+	func tick(_handler: ObjectEventHandler) -> void:
+		return
 
 #endregion
 
