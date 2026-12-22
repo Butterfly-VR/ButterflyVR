@@ -11,12 +11,12 @@ func setup(
 	@warning_ignore("unsafe_cast")
 	if !PathHelper.is_path_good(target, root, values["hitbox"] as String):
 		return
+	
 	@warning_ignore("unsafe_cast")
 	var hitbox: CollisionObject3D = target.get_node(values["hitbox"] as String)
 	hitbox.collision_layer = hitbox.collision_layer | 2
 
 	var collider_values: Dictionary[String, Variant] = { }
-
 	@warning_ignore("unsafe_cast")
 	collider_values["max_grab_distance"] = values["max_grab_distance"] as float
 	collider_values["target"] = target
