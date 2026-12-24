@@ -24,7 +24,7 @@ unsafe impl DirectlyReadable for u8 {}
 unsafe impl DirectlyReadable for u32 {}
 unsafe impl DirectlyReadable for u64 {}
 
-const VERSION: &[u32] = &[3, 4, 6];
+const VERSION: &[u32] = &[4, 4, 8];
 const BAD_EXTENSIONS: &[&str] = &[
     ".res",
     ".tres",
