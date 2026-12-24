@@ -31,7 +31,11 @@ func _get_value_type(_previous_value: Variant, idx: int) -> TypeHelper.Networked
 func _process_message(values: Array) -> void:
 	var target: Node = get_tree().root
 	if values[1] != []:
+		@warning_ignore("unsafe_cast")
+		(values[1] as Array).reverse()
 		for idx: int in values[1]:
+			if target.get_child_count() <= idx:
+				push_warning("failed to resolve interaction path")
 			target = target.get_child(idx)
 	else:
 		target = null

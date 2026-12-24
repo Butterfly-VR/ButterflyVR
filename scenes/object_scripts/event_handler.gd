@@ -423,6 +423,7 @@ class VelocityTrigger extends BaseTrigger:
 
 class InteractableTrigger extends BaseTrigger:
 	var interactable:Node
+	var setup_done:bool = false
 	
 	@warning_ignore("shadowed_variable_base_class")
 	static func create(
@@ -439,8 +440,8 @@ class InteractableTrigger extends BaseTrigger:
 		return x
 
 
-	func init(handler: ObjectEventHandler) -> void:
-		GlobalWorldHandler.current_world.interactable_handler.player_interacted.connect(on_interaction.bind(handler))
+	func init(_handler: ObjectEventHandler) -> void:
+		return
 	
 	func on_interaction(player:PackedByteArray, interacted:Node, handler: ObjectEventHandler) -> void:
 		if interactable == interacted:
@@ -454,8 +455,10 @@ class InteractableTrigger extends BaseTrigger:
 				handler.new_event(handler.actions[target], parameters)
 
 
-	func tick(_handler: ObjectEventHandler) -> void:
-		return
+	func tick(handler: ObjectEventHandler) -> void:
+		if !setup_done:
+			GlobalWorldHandler.current_world.interactable_handler.player_interacted.connect(on_interaction.bind(handler))
+			setup_done = true
 
 #endregion
 

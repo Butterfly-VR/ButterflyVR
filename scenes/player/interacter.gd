@@ -40,11 +40,11 @@ func _physics_process(_delta: float) -> void:
 				if collider_info["networked"]:
 					interactable_handler.send_message(
 						(await GlobalAccountHandler.get_uuid()).backing_storage,
-						last_target_path,
+						path,
 					)
 				else:
 					interactable_handler.player_interacted.emit((await GlobalAccountHandler.get_uuid()).backing_storage,
-						last_target_path)
+						get_node(path))
 		return
 
 	if !(is_interacting) and !(last_target_path.is_empty()):
@@ -56,4 +56,4 @@ func _physics_process(_delta: float) -> void:
 			)
 		else:
 			interactable_handler.player_interacted.emit((await GlobalAccountHandler.get_uuid()).backing_storage,
-						last_target_path)
+						get_node(last_target_path))
