@@ -24,6 +24,7 @@ func setup(
 	collider_values["networked"] = values["networked"] as bool
 	@warning_ignore("unsafe_cast")
 	collider_values["holdable"] = values["holdable"] as bool
+	collider_values["secret"] = GlobalSecretHandler.get_trusted_key()
 
 	@warning_ignore("unsafe_cast")
 	if values.has("highlight_mesh"):

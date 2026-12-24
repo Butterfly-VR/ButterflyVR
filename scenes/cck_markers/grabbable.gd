@@ -20,6 +20,7 @@ func setup(
 	@warning_ignore("unsafe_cast")
 	collider_values["max_grab_distance"] = values["max_grab_distance"] as float
 	collider_values["target"] = target
+	collider_values["secret"] = GlobalSecretHandler.get_trusted_key()
 
 	if values.has("snap_offset_position") and values.has("snap_offset_rotation"):
 		@warning_ignore("unsafe_cast")

@@ -64,19 +64,6 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 				push_warning("removed group %s from node %s" % [group, node])
 				node.remove_from_group(group)
 
-		@warning_ignore("untyped_declaration")
-		if NodeWhitelist.whitelisted_nodes.all(
-			func(whitelist_item) -> bool:
-				return !is_instance_of(node, whitelist_item),
-		):
-			push_warning(
-				"removing node %s with type %s as it is not whitelisted"
-				% [node.name, node.get_class()]
-			)
-			node.get_parent().remove_child(node)
-			node.queue_free()
-			continue
-
 		if node is Camera3D:
 			(node as Camera3D).clear_current()
 

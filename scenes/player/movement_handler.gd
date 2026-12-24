@@ -22,6 +22,8 @@ const CROUCHED_CAMERA_HEIGHT_MULTIPLIER: float = 0.7
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var should_jump: bool
 var player_state: Player_states = Player_states.NONE
+var input_dir: Vector2
+var grounded:bool = true
 
 @onready var camera_height: float = camera_rotation_origin.position.y
 @onready var target: Player = player_access.player
@@ -76,13 +78,16 @@ func _physics_process(delta: float) -> void:
 		)
 
 	if not target.is_on_floor():
+		grounded = false
 		target.velocity.y -= gravity * delta
+	else:
+		grounded = true
 
 	if should_jump and target.is_on_floor():
 		target.velocity.y = modified_jump_velocity
 		should_jump = false
 
-	var input_dir: Vector2 = Input.get_vector(
+	input_dir = Input.get_vector(
 		"player_move_left",
 		"player_move_right",
 		"player_move_forward",
@@ -100,3 +105,9 @@ func _physics_process(delta: float) -> void:
 		direction.z * modified_max_speed,
 		modified_speed * delta,
 	)
+
+func get_input_dir() -> Vector2:
+	return input_dir
+
+func is_grounded() -> bool:
+	return grounded

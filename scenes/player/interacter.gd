@@ -23,6 +23,10 @@ func _physics_process(_delta: float) -> void:
 			var collider: CollisionObject3D = get_collider()
 	
 			var collider_info: Dictionary[String, Variant] = collider.get_meta("interactable_info", {})
+			if collider_info.get("secret", PackedByteArray()) != GlobalSecretHandler.get_trusted_key():
+				push_warning("got grabbale_info without valid key")
+				return
+				
 			if !collider_info.is_empty():
 				@warning_ignore("unsafe_cast")
 				if collider_info["max_click_distance"] >= 0 and \

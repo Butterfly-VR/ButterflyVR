@@ -30,6 +30,10 @@ func _physics_process(_delta: float) -> void:
 			if collider.has_meta("grabbable_info"):
 				var collider_info: Dictionary[String, Variant] = collider.get_meta("grabbable_info")
 
+				if collider_info.get("secret", PackedByteArray()) != GlobalSecretHandler.get_trusted_key():
+					push_warning("got grabbale_info without valid key")
+					return
+				
 				if collider_info["max_grab_distance"] >= 0 and \
 						collider_info["max_grab_distance"] < \
 								absf((get_collision_point() - global_position).length()):

@@ -124,14 +124,8 @@ impl PCKChecker {
                 Result
             );
 
-            // contains("..") check appears unneeded currently, can be skipped if it causes issues
-            if path.contains("..")
-                || !path.starts_with(&format!(
-                    "_loaded_content/{}/{}/",
-                    object_type_string, uuid_string
-                ))
-            {
-                godot_error!("found unwanted file at path {:?}", path);
+            if !parser::is_path_good(&path, &object_type_string, &uuid_string) {
+                godot_error!("found bad path at path {:?}", path);
                 return false;
             }
 
@@ -178,8 +172,7 @@ fn read_value<T: DirectlyReadable>(file: &mut impl Read) -> T {
 
         let bytes = slice::from_raw_parts_mut(&raw mut value as *mut u8, std::mem::size_of::<T>());
 
-        // partial write is not an issue since we will never be invalid
-        unwrap_or_return!(file.read_exact(bytes), value, Result);
+        file.read_exact(bytes).unwrap();
 
         value
     }

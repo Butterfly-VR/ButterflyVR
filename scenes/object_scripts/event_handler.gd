@@ -311,7 +311,7 @@ class AlwaysTrigger extends BaseTrigger:
 
 
 class JumpTrigger extends BaseTrigger:
-	var player: Player
+	var movement_source: MovementHandler
 	var was_on_floor: bool = false
 
 
@@ -326,7 +326,8 @@ class JumpTrigger extends BaseTrigger:
 		x.active = active
 		x.custom_parameters = custom_parameters
 		x.targets = targets
-		x.player = player
+		if player.player_logic is LocalPlayerAccess:
+			x.movement_source = (player.player_logic as LocalPlayerAccess).movement_handler
 		return x
 
 
@@ -335,18 +336,20 @@ class JumpTrigger extends BaseTrigger:
 
 
 	func tick(handler: ObjectEventHandler) -> void:
-		if was_on_floor and !player.is_on_floor():
+		if !movement_source:
+			return
+		if was_on_floor and !movement_source.is_grounded():
 			var parameters: Array[Variant] = custom_parameters.duplicate()
 			for target: PackedByteArray in targets:
 				if !handler.actions.has(target):
 					push_error("invalid target %s" % target)
 				else:
 					handler.new_event(handler.actions[target], parameters)
-		was_on_floor = player.is_on_floor()
+		was_on_floor = movement_source.is_grounded()
 
 
 class LandTrigger extends BaseTrigger:
-	var player: Player
+	var movement_source: MovementHandler
 	var was_on_floor: bool = true
 
 
@@ -361,7 +364,8 @@ class LandTrigger extends BaseTrigger:
 		x.active = active
 		x.custom_parameters = custom_parameters
 		x.targets = targets
-		x.player = player
+		if player.player_logic is LocalPlayerAccess:
+			x.movement_source = (player.player_logic as LocalPlayerAccess).movement_handler
 		return x
 
 
@@ -370,19 +374,21 @@ class LandTrigger extends BaseTrigger:
 
 
 	func tick(handler: ObjectEventHandler) -> void:
-		if !was_on_floor and player.is_on_floor():
+		if !movement_source:
+			return
+		if (!was_on_floor) and movement_source.is_grounded():
 			var parameters: Array[Variant] = custom_parameters.duplicate()
 			for target: PackedByteArray in targets:
 				if !handler.actions.has(target):
 					push_error("invalid target %s" % target)
 				else:
 					handler.new_event(handler.actions[target], parameters)
-		was_on_floor = player.is_on_floor()
+		was_on_floor = movement_source.is_grounded()
 
 
 class VelocityTrigger extends BaseTrigger:
-	var player: Player
-	var last_velocity: Vector2
+	var movement_source: MovementHandler
+	var last_input:Vector2
 
 
 	@warning_ignore("shadowed_variable_base_class")
@@ -396,7 +402,8 @@ class VelocityTrigger extends BaseTrigger:
 		x.active = active
 		x.custom_parameters = custom_parameters
 		x.targets = targets
-		x.player = player
+		if player.player_logic is LocalPlayerAccess:
+			x.movement_source = (player.player_logic as LocalPlayerAccess).movement_handler
 		return x
 
 
@@ -405,15 +412,21 @@ class VelocityTrigger extends BaseTrigger:
 
 
 	func tick(handler: ObjectEventHandler) -> void:
-		var parameters: Array[Variant] = custom_parameters.duplicate()
-		var absolute_velocity: Vector2 = Vector2(player.velocity.x, player.velocity.z)
+		if !movement_source:
+			return
+		
+		var input: Vector2 = movement_source.get_input_dir()
+		if movement_source.player_state != MovementHandler.Player_states.SPRINTING:
+			input /= 2
 
-		if absolute_velocity == last_velocity:
+		if input == last_input:
 			return
 
-		last_velocity = absolute_velocity
+		last_input = input
+		
+		var parameters: Array[Variant] = custom_parameters.duplicate()
 
-		parameters.push_back(absolute_velocity.rotated(player.rotation.y).rotated(deg_to_rad(180)))
+		parameters.push_back(input.rotated(deg_to_rad(180)))
 		for target: PackedByteArray in targets:
 			if !handler.actions.has(target):
 				push_error("invalid target %s" % target)

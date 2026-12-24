@@ -49,27 +49,29 @@ func decode_string(state:DecoderState) -> String:
 
 func encode_variant(item:Variant) -> PackedByteArray:
 	match typeof(item):
+		TYPE_NIL:
+			return PackedByteArray([0])
 		TYPE_BOOL:
 			var result:PackedByteArray = PackedByteArray()
-			result.push_back(0)
+			result.push_back(1)
 			@warning_ignore("unsafe_cast")
 			result.push_back(item as bool as int)
 			return result
 		TYPE_FLOAT:
 			var result:PackedByteArray = PackedByteArray()
-			result.push_back(1)
+			result.push_back(2)
 			@warning_ignore("unsafe_cast")
 			result.append_array(PackedFloat64Array([item as float]).to_byte_array())
 			return result
 		TYPE_INT:
 			var result:PackedByteArray = PackedByteArray()
-			result.push_back(2)
+			result.push_back(3)
 			@warning_ignore("unsafe_cast")
 			result.append_array(PackedInt64Array([item as int]).to_byte_array())
 			return result
 		TYPE_STRING:
 			var result:PackedByteArray = PackedByteArray()
-			result.push_back(3)
+			result.push_back(4)
 			@warning_ignore("unsafe_cast")
 			result.append_array(encode_string(item as String))
 			return result
@@ -77,22 +79,22 @@ func encode_variant(item:Variant) -> PackedByteArray:
 			var result:PackedByteArray = PackedByteArray()
 			@warning_ignore("unsafe_cast")
 			var vec:Vector2 = item as Vector2
-			result.push_back(4)
+			result.push_back(5)
 			result.append_array(PackedFloat32Array([vec.x, vec.y]).to_byte_array())
 			return result
 
 		TYPE_OBJECT:
 			var object:Object = item
 			match object.get_class():
-				"AnimatonNodeObserverBlendSpace":
+				"AnimationNodeObserverBlendSpace":
 					return PackedByteArray()
-				"AnimatonNodeObserverTransition":
+				"AnimationNodeObserverTransition":
 					return PackedByteArray()
-				"AnimatonNodeObserverOneShot":
+				"AnimationNodeObserverOneShot":
 					return PackedByteArray()
-				"AnimatonNodeStateMachinePlayback":
+				"AnimationNodeStateMachinePlayback":
 					var result:PackedByteArray = PackedByteArray()
-					result.push_back(5)
+					result.push_back(6)
 					@warning_ignore("unsafe_cast")
 					var playback:AnimationNodeStateMachinePlayback = item
 					result.append_array(encode_string(playback.get_current_node()))
@@ -100,11 +102,11 @@ func encode_variant(item:Variant) -> PackedByteArray:
 					result.push_back(playback.get_fading_from_play_position() != 0)
 					return result
 				_:
-					push_warning("tried to encode unknown class as parameter")
+					push_warning("tried to encode unknown class %s as parameter" % object.get_class())
 					return PackedByteArray()
 
 		_:
-			push_warning("tried to encode parameter with unexpected type")
+			push_warning("tried to encode parameter with unexpected type %s" % typeof(item))
 			return PackedByteArray()
 
 func decode_variant(state:DecoderState) -> Variant:
@@ -112,24 +114,26 @@ func decode_variant(state:DecoderState) -> Variant:
 	state.pointer += 1
 	match identifier:
 		0:
+			return null
+		1:
 			var result:bool = state.buffer.decode_u8(state.pointer) as bool
 			state.pointer += 1
 			return result
-		1:
+		2:
 			var result:float = state.buffer.decode_double(state.pointer)
 			state.pointer += 8
 			return result
-		2:
+		3:
 			var result:float = state.buffer.decode_s64(state.pointer)
 			state.pointer += 8
 			return result
-		3:
-			return decode_string(state)
 		4:
+			return decode_string(state)
+		5:
 			var result:Vector2 = Vector2(state.buffer.decode_float(state.pointer), state.buffer.decode_float(state.pointer + 4))
 			state.pointer += 8
 			return result
-		5:
+		6:
 			var result:AnimationNodeStateMachinePatch = AnimationNodeStateMachinePatch.new()
 			result.current_node = decode_string(state)
 			result.play_position = state.buffer.decode_s64(state.pointer)
@@ -177,8 +181,8 @@ func _set_networked_values(values: Array) -> void:
 		var target_property:String = decode_string(state)
 		var value:Variant = decode_variant(state)
 		
-		if value == null:
-			push_warning("failed to decode parameter data")
+		if !target_property.begins_with("parameters/"):
+			push_error("got bad property path for animation tree")
 			return
 		
 		if value is AnimationNodeStateMachinePatch:
@@ -192,7 +196,7 @@ func _set_networked_values(values: Array) -> void:
 			if target_node.get_current_play_position() - patch.play_position > 3:
 				target.advance(target_node.get_current_play_position() - patch.play_position)
 		else:
-			target[target_property] = value
+			target.set(target_property, value)
 
 
 func _get_networked_value_type(idx: int) -> TypeHelper.NetworkedValueTypes:
