@@ -5,7 +5,7 @@ on:
   pull_request:
 
 env:
-  GODOT_VERSION: 4.6.3
+  GODOT_VERSION: 4.8
   EXPORT_NAME: ButterflyVR
   PROJECT_PATH: .
 
