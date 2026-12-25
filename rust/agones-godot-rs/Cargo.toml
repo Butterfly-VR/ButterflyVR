@@ -7,6 +7,6 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-agones = "1.62.0"
+agones = "1.63.0"
 godot = "0.5.6"
 tokio = { version = "1.54.1", features = ["full"] }
