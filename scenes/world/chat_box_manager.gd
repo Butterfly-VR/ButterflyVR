@@ -12,7 +12,7 @@ class Message:
 
 
 func send_message(message_text: String) -> void:
-	var player: PackedByteArray = (await GlobalAccountHandler.get_uuid()).backing_storage
+	var player: PackedByteArray = (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
 	send_message_final(
 		[player, message_text],
 		[_get_value_type(null, 0), _get_value_type(player, 1)],

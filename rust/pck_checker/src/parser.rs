@@ -40,6 +40,16 @@ enum ParserState {
     ObjectValue,
 }
 
+pub fn is_path_good(path: &str, object_type_string: &str, uuid_string: &str) -> bool {
+    (
+        streaming::tag(format!("_loaded_content/{}/{}/", object_type_string, uuid_string).as_str()),
+        character::complete::alphanumeric1::<&str, ()>,
+        sequence::pair(streaming::tag("."), character::complete::alphanumeric1),
+    )
+        .parse_complete(path)
+        .is_ok()
+}
+
 pub fn check_tscn(absolute_offset: u64, size: u64, pck: &mut BufReader<File>) -> bool {
     let mut buffer = vec![0u8; PARSE_CHUNK_SIZE].into_boxed_slice();
     let mut parser = TSCNParser::default();
@@ -296,7 +306,7 @@ impl TSCNParser {
                         return true;
                     }
                 }
-                // ignore escaped \ when checking for escaped " (otherwise \\" parses as \\\")
+                // ignore escaped \ when checking for escaped " (otherwise \\" escapes the " too")
                 if x == '\\' && last.get() == '\\' {
                     last.set(' ');
                 } else {
@@ -411,7 +421,7 @@ impl TSCNParser {
     fn parse_constructor(slice: &str) -> IResult<&str, &str> {
         let (str_slice, name) = character::streaming::alphanumeric1(slice)?;
         match name {
-            "Object" | "Resource" | "ExtResource" => {
+            "Object" | "Resource" | "ExtResource" | "RID" => {
                 godot_error!("found inline object during parse!");
                 Err(nom::Err::Failure(nom::error::Error::new(
                     slice,

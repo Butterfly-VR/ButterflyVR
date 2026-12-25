@@ -6,7 +6,7 @@ class_name PlayerNetworker
 
 func _ready() -> void:
 	if (
-		owner_id == (await GlobalAccountHandler.get_uuid()).backing_storage
+		owner_id == (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
 		and !NetworkManager.is_server()
 	):
 		target.init_local()

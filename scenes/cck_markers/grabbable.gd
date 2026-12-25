@@ -16,16 +16,17 @@ func setup(
 	var hitbox: CollisionObject3D = target.get_node(values["hitbox"] as String)
 	hitbox.collision_layer = hitbox.collision_layer | 2
 
-	var collider_values: Dictionary[String, Variant] = { }
+	var grabber_info: Grabber.GrabberInfo = Grabber.GrabberInfo.new()
+	grabber_info.is_valid = true
 	@warning_ignore("unsafe_cast")
-	collider_values["max_grab_distance"] = values["max_grab_distance"] as float
-	collider_values["target"] = target
+	grabber_info.max_grab_distance = values["max_grab_distance"] as float
+	grabber_info.target = target
 
 	if values.has("snap_offset_position") and values.has("snap_offset_rotation"):
 		@warning_ignore("unsafe_cast")
-		collider_values["snap_offset_position"] = values["snap_offset_position"] as Vector3
+		grabber_info.snap_offset_position = values["snap_offset_position"] as Vector3
 		@warning_ignore("unsafe_cast")
-		collider_values["snap_offset_rotation"] = values["snap_offset_rotation"] as Vector3
+		grabber_info.snap_offset_rotation = values["snap_offset_rotation"] as Vector3
 
 	@warning_ignore("unsafe_cast")
 	if values.has("highlight_mesh"):
@@ -43,7 +44,7 @@ func setup(
 
 		hitbox.set_meta("highlighter", new_node)
 
-	hitbox.set_meta("grabbable_info", collider_values)
+	hitbox.set_meta("grabbable_info", grabber_info)
 
 
 func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[String, Variant]:

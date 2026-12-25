@@ -83,7 +83,7 @@ func set_token(token: Array[int], expiry_utc: int, renewable: bool) -> void:
 		GlobalPersistanceHandler.set_value("user_login", "token", "expiry", expiry_utc)
 		GlobalPersistanceHandler.set_value("user_login", "token", "renewable", renewable)
 	if await is_token_valid(session_token, token_expiry_utc):
-		user_id = await get_uuid(false)
+		user_id = await get_uuid()
 
 
 func check_token_valid() -> bool:
@@ -96,11 +96,15 @@ func get_token_header() -> String:
 	return "token: %s" % session_token.hex_encode()
 
 
-func get_uuid(use_cached_value: bool = true) -> UUID:
+func get_uuid_from_cache() -> UUID:
 	if GlobalServerHandler.is_gameserver:
 		return GlobalServerHandler.instance_id
-	if use_cached_value and user_id != UUID.new():
-		return user_id
+	return user_id
+
+
+func get_uuid() -> UUID:
+	if GlobalServerHandler.is_gameserver:
+		return GlobalServerHandler.instance_id
 	var token_header: PackedStringArray = PackedStringArray([get_token_header()])
 	var response: Array[Variant] = await GlobalAPIHandler.make_request(
 		HTTPClient.METHOD_GET,

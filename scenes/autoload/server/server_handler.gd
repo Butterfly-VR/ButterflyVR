@@ -35,7 +35,7 @@ func _physics_process(delta: float) -> void:
 			# our token is the same as the user for a local server
 			NetworkManager.verify_client(
 				client_id,
-				(await GlobalAccountHandler.get_uuid()).backing_storage,
+				(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
 			)
 			client_verification_mutex.unlock()
 			break

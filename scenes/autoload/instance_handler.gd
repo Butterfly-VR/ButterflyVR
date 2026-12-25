@@ -25,8 +25,6 @@ func create_online_instance(
 ) -> UUID:
 	var target_fleet: String = "DevFleet" if GlobalDevModeHandler.is_in_dev_mode() else "GameserverFleet"
 
-	print(target_fleet)
-
 	var body_dict: Dictionary[String, Variant] = {
 		"world": world_uuid,
 		"publicity": join_permission,
@@ -91,8 +89,8 @@ func create_and_join_offline_instance(world_uuid: UUID) -> void:
 	NetworkManager.start_client(
 		"127.0.0.1",
 		port,
-		(await GlobalAccountHandler.get_uuid()).backing_storage,
-		(await GlobalAccountHandler.get_uuid()).backing_storage.slice(0, 8),
+		(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
+		(GlobalAccountHandler.get_uuid_from_cache()).backing_storage.slice(0, 8),
 	)
 
 
@@ -134,7 +132,7 @@ func join_instance(instance: UUID) -> bool:
 	NetworkManager.start_client(
 		ip.split("/")[0],
 		port,
-		(await GlobalAccountHandler.get_uuid()).backing_storage,
+		(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
 		identifier,
 	)
 	return true

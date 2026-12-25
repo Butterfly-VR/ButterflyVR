@@ -56,6 +56,7 @@ impl NetworkedNode {
     /// Returns the networked values of this node as a VarArray.
     /// This should always return every value that can be synced by the client, and any conditional values
     /// should be excluded when getting the types.
+    /// the type of a value must always be an exact match (for example, a StringName cannot be accepted in place of a String)
     #[func(virtual)]
     pub fn get_networked_values(&self) -> VarArray {
         panic!("node has no impl for get_networked_values.")
