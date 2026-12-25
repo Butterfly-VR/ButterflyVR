@@ -18,12 +18,12 @@ func _ready() -> void:
 	owner_id = networker.owner_id
 	GlobalWorldHandler.current_world.avatar_change_handler.avatar_changed.connect(change_avatar)
 	if (
-		owner_id == (await GlobalAccountHandler.get_uuid()).backing_storage
+		owner_id == (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
 		and !NetworkManager.is_server()
 	):
 		var response: Array[Variant] = await GlobalAPIHandler.make_request(
 			HTTPClient.METHOD_GET,
-			USER_INFO_ENDPOINT % await GlobalAccountHandler.get_uuid(),
+			USER_INFO_ENDPOINT % GlobalAccountHandler.get_uuid_from_cache(),
 			PackedStringArray([GlobalAccountHandler.get_token_header()]),
 		)
 		@warning_ignore("unsafe_call_argument")
@@ -81,7 +81,7 @@ func change_avatar(target_player: PackedByteArray, avatar: UUID) -> void:
 
 	# set current avatar in api
 	if (
-		owner_id == (await GlobalAccountHandler.get_uuid()).backing_storage
+		owner_id == (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
 		and !NetworkManager.is_server()
 	):
 		var response: Array[Variant] = await GlobalAPIHandler.make_request(

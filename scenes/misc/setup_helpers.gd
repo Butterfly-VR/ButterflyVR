@@ -306,6 +306,9 @@ static func setup_avatar(root: Node, player: Player) -> void:
 			else:
 				var aabb: AABB = (node as VisualInstance3D).get_aabb()
 				combined_aabb = combined_aabb.merge(aabb)
+		
+		if node is NetworkedNode:
+			(node as NetworkedNode).owner_id = (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
 
 	if state.state.has("ik_values"):
 		player.head_ik_target = state.state["ik_values"]["head_target"]

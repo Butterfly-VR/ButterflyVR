@@ -13,11 +13,12 @@ static func is_path_good(node: Node, root: Node, path: NodePath) -> bool:
 
 	var current_node: Node = node
 
-	var path_strings:Array = path_string.rsplit(":", false, 1)
+	var path_strings:PackedStringArray = path_string.rsplit(":", false, 1)
 	@warning_ignore("unsafe_cast")
-	if (path_strings[1] as String).contains(":"):
-		# something like "x/y:abc/../../.." should be rejected
-		return false
+	if path_strings.size() > 1:
+		if path_strings[1].contains("/"):
+			# something like "x/y:abc/../../.." should be rejected
+			return false
 	path_string = path_strings[0]
 	
 	var path_segments: PackedStringArray = path_string.split("/", false)

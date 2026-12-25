@@ -6,6 +6,8 @@ const MAX_BODY_LENGTH:int = 400
 
 @export var target: AnimationTree
 
+# cant get owner_id in set_networked_values because of double borrow
+var cached_owner_id:PackedByteArray
 var last_sent_parameters:Dictionary[String, PackedByteArray]
 
 
@@ -173,8 +175,14 @@ func _get_networked_values() -> Array:
 
 	return [value]
 
+func _physics_process(_delta: float) -> void:
+	cached_owner_id = owner_id
 
 func _set_networked_values(values: Array) -> void:
+	if cached_owner_id == (GlobalAccountHandler.get_uuid_from_cache()).backing_storage:
+		# todo: apply server corrections when needed
+		return
+	
 	var state:DecoderState = DecoderState.new()
 	state.buffer = values[0]
 	while state.pointer < state.buffer.size():

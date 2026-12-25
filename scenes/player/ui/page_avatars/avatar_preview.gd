@@ -81,4 +81,4 @@ func on_avatar_equip() -> void:
 	GlobalPersistanceHandler.save_value("cache", "preload_objects", "cached_avatar", new_avatar)
 
 	var avatar_handler: AvatarChangeHandler = GlobalWorldHandler.current_world.avatar_change_handler
-	avatar_handler.send_message((await GlobalAccountHandler.get_uuid()).backing_storage, new_avatar)
+	avatar_handler.send_message((GlobalAccountHandler.get_uuid_from_cache()).backing_storage, new_avatar)

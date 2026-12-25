@@ -15,7 +15,7 @@ func _physics_process(_delta: float) -> void:
 func load_homeworld() -> void:
 	var response: Array[Variant] = await GlobalAPIHandler.make_request(
 		HTTPClient.METHOD_GET,
-		USER_INFO_ENDPOINT % await GlobalAccountHandler.get_uuid(),
+		USER_INFO_ENDPOINT % GlobalAccountHandler.get_uuid_from_cache(),
 		PackedStringArray([GlobalAccountHandler.get_token_header()]),
 	)
 	@warning_ignore("unsafe_call_argument")
@@ -91,7 +91,7 @@ func load_world(world_id: UUID, instance_id: UUID = null) -> void:
 			await load_fallback_world()
 			return
 	else:
-		await GlobalInstanceHandler.create_and_join_offline_instance(world_id)
+		GlobalInstanceHandler.create_and_join_offline_instance(world_id)
 
 	# client must be started by this point
 	get_tree().root.add_child(root)
@@ -125,7 +125,7 @@ func disconnect_from_world(go_home: bool = true) -> void:
 	if NetworkManager.is_running():
 		for node: NetworkedNode in NetworkManager.get_networked_nodes():
 			if (
-				node.owner_id != (await GlobalAccountHandler.get_uuid()).backing_storage
+				node.owner_id != (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
 				and node.has_method("_on_owner_dc")
 			):
 				node._on_owner_dc()

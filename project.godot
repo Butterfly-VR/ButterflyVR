@@ -37,7 +37,6 @@ GlobalServerHandler="*res://scenes/autoload/server/server_handler.gd"
 GlobalTreeAccessHelper="*uid://c880sdx15sjif"
 GlobalServerVariantDownloadHandler="*uid://ycfbu2hr38a8"
 GlobalDevModeHandler="*uid://cgik7iepx8yfr"
-GlobalSecretHandler="*uid://c3dpl1c0ytnp5"
 
 [debug]
 

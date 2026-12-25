@@ -38,7 +38,7 @@ func get_current_version_string() -> String:
 
 
 func get_name() -> String:
-	return "RigidBodyNetworker"
+	return "RigidBodyNetworkerMarker"
 
 
 func supports_multiple_copies() -> bool:

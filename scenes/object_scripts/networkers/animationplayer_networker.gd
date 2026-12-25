@@ -3,6 +3,9 @@ class_name AnimationPlayerNetworker
 
 @export var target: AnimationPlayer
 
+# cant get owner_id in set_networked_values because of double borrow
+var cached_owner_id:PackedByteArray
+
 # used for sending values
 var start_time:int
 var last_animation:String
@@ -15,6 +18,7 @@ func _ready() -> void:
 	last_animation = target.current_animation
 
 func _physics_process(_delta: float) -> void:
+	cached_owner_id = owner_id
 	if target.current_animation != last_animation:
 		start_time = Time.get_ticks_msec()
 		last_animation = target.current_animation
@@ -30,13 +34,21 @@ func _get_networked_values() -> Array:
 
 
 func _set_networked_values(values: Array) -> void:
+	if cached_owner_id == (GlobalAccountHandler.get_uuid_from_cache()).backing_storage:
+		# todo: apply server corrections when needed
+		return
+	
 	target.active = values[0]
 	target.speed_scale = values[1]
 	
 	var new_animation:bool = false
 	if target.current_animation != values[2]:
 		@warning_ignore("unsafe_cast")
-		target.play(values[2] as String)
+		if (values[2] as String).is_empty():
+			target.stop()
+		else:
+			@warning_ignore("unsafe_cast")
+			target.play(values[2] as String)
 		new_animation = true
 	
 	@warning_ignore("unsafe_cast")

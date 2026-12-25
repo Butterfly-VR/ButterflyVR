@@ -16,15 +16,15 @@ func setup(
 	var hitbox: CollisionObject3D = target.get_node(values["hitbox"] as String)
 	hitbox.collision_layer = hitbox.collision_layer | 4
 
-	var collider_values: Dictionary[String, Variant] = { }
+	var interactor_info: Interactor.InteractorInfo = Interactor.InteractorInfo.new()
+	interactor_info.is_valid = true
 	@warning_ignore("unsafe_cast")
-	collider_values["max_click_distance"] = values["max_click_distance"] as float
-	collider_values["target"] = target
+	interactor_info.max_click_distance = values["max_click_distance"] as float
+	interactor_info.target = target
 	@warning_ignore("unsafe_cast")
-	collider_values["networked"] = values["networked"] as bool
+	interactor_info.networked = values["networked"] as bool
 	@warning_ignore("unsafe_cast")
-	collider_values["holdable"] = values["holdable"] as bool
-	collider_values["secret"] = GlobalSecretHandler.get_trusted_key()
+	interactor_info.holdable = values["holdable"] as bool
 
 	@warning_ignore("unsafe_cast")
 	if values.has("highlight_mesh"):
@@ -42,7 +42,7 @@ func setup(
 
 		hitbox.set_meta("highlighter", new_node)
 
-	hitbox.set_meta("interactable_info", collider_values)
+	hitbox.set_meta("interactable_info", interactor_info)
 	
 	var handler: ObjectEventHandler = state.state["event_handler"]
 	@warning_ignore("unsafe_cast")

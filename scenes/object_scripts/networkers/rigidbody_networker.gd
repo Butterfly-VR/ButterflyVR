@@ -7,8 +7,15 @@ class_name RigidBodyNetworker
 
 @export var target: RigidBody3D
 
+# cant get owner_id in set_networked_values because of double borrow
+var cached_owner_id:PackedByteArray
+
 func _ready() -> void:
 	target.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	cached_owner_id = owner_id
+
+func _physics_process(_delta: float) -> void:
+	cached_owner_id = owner_id
 
 func _get_networked_values() -> Array:
 	var values: Array = []
@@ -18,6 +25,10 @@ func _get_networked_values() -> Array:
 
 
 func _set_networked_values(values: Array) -> void:
+	if cached_owner_id == (GlobalAccountHandler.get_uuid_from_cache()).backing_storage:
+		# todo: apply server corrections when needed
+		return
+	
 	target.freeze = true
 	
 	target.position = values[0]

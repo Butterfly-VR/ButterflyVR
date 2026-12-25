@@ -6,5 +6,5 @@ extends Button
 func _pressed() -> void:
 	await world_list.get_and_show_worlds(
 		"",
-		{ "creator": (await GlobalAccountHandler.get_uuid()).to_string() },
+		{ "creator": (GlobalAccountHandler.get_uuid_from_cache()).to_string() },
 	)
