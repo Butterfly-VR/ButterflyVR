@@ -42,7 +42,6 @@ func preview_avatar(avatar: Dictionary[String, Variant]) -> void:
 	)
 
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"error when getting avatar details",
 			result[1] as int,
@@ -54,16 +53,16 @@ func preview_avatar(avatar: Dictionary[String, Variant]) -> void:
 	avatar = result[4]
 
 	self.avatar = avatar
-	@warning_ignore("unsafe_cast")
+
 	await previewer.create_preview(UUID.from_String(avatar["id"] as String))
 	avatar_name.text = avatar["name"]
-	@warning_ignore("unsafe_cast")
+
 	avatar_publicity.text = "publicity: %s" % avatar["publicity"] as String
-	@warning_ignore("unsafe_cast")
+
 	avatar_author.text = "created by: %s" % await APIHelper.get_username(
 		UUID.from_String(avatar["creator"] as String)
 	)
-	@warning_ignore("unsafe_cast")
+
 	flag_list.create_list(avatar["flags"] as Array)
 
 
@@ -75,10 +74,12 @@ func on_avatar_details() -> void:
 
 
 func on_avatar_equip() -> void:
-	@warning_ignore("unsafe_cast")
 	var new_avatar: UUID = UUID.from_String(avatar["id"] as String)
 
 	GlobalPersistanceHandler.save_value("cache", "preload_objects", "cached_avatar", new_avatar)
 
 	var avatar_handler: AvatarChangeHandler = GlobalWorldHandler.current_world.avatar_change_handler
-	avatar_handler.send_message((GlobalAccountHandler.get_uuid_from_cache()).backing_storage, new_avatar)
+	avatar_handler.send_message(
+		(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
+		new_avatar,
+	)

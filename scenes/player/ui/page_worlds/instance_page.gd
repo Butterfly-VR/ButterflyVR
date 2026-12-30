@@ -46,7 +46,6 @@ func show_details(short_world: Dictionary) -> void:
 	)
 
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"error while getting world info",
 			result[1] as int,
@@ -59,31 +58,29 @@ func show_details(short_world: Dictionary) -> void:
 
 	var world: Dictionary[String, Variant] = result[4]
 
-	@warning_ignore("unsafe_cast")
 	world_uuid = UUID.from_String(world["id"] as String)
 
-	@warning_ignore("unsafe_cast")
 	instance_creator.world = UUID.from_String(world["id"] as String)
 
 	details_name.text = world["name"]
 	details_description.text = world["description"]
-	@warning_ignore("unsafe_cast")
+
 	details_creator.text = await APIHelper.get_username(
 		UUID.from_String(world["creator"] as String)
 	)
-	@warning_ignore("unsafe_cast")
+
 	details_publicity.text = world["publicity"] as String
-	@warning_ignore("unsafe_cast")
+
 	details_creation_time.text = Time \
 			.get_datetime_string_from_unix_time(world["created_at"] as int, true) \
 			.split(" ")[0]
-	@warning_ignore("unsafe_cast")
+
 	details_update_time.text = Time \
 			.get_datetime_string_from_unix_time(world["updated_at"] as int, true) \
 			.split(" ")[0]
-	@warning_ignore("unsafe_cast")
+
 	details_size.text = StringifyHelper.stringify_size_kb(world["object_size"] as int)
-	@warning_ignore("unsafe_cast")
+
 	details_world_image.texture = ImageTexture.create_from_image(
 		await GlobalImageDownloadHandler.get_object(
 			UUID.from_String(world["id"] as String),
@@ -92,7 +89,7 @@ func show_details(short_world: Dictionary) -> void:
 	)
 
 	details_license_view_button.hide_panel()
-	@warning_ignore("unsafe_cast")
+
 	details_license_view_button.license = world["license"] as String
 
 	details_tags.show_tags(world)

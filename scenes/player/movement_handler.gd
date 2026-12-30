@@ -23,7 +23,7 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var should_jump: bool
 var player_state: Player_states = Player_states.NONE
 var input_dir: Vector2
-var grounded:bool = true
+var grounded: bool = true
 
 @onready var camera_height: float = camera_rotation_origin.position.y
 @onready var target: Player = player_access.player
@@ -106,8 +106,10 @@ func _physics_process(delta: float) -> void:
 		modified_speed * delta,
 	)
 
+
 func get_input_dir() -> Vector2:
 	return input_dir
+
 
 func is_grounded() -> bool:
 	return grounded

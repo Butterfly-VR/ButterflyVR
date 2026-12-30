@@ -8,33 +8,27 @@ func setup(
 	_state: SetupHelpers.SetupState,
 	root: Node,
 ) -> void:
-	@warning_ignore("unsafe_cast")
 	if !PathHelper.is_path_good(target, root, values["hitbox"] as String):
 		return
-	
-	@warning_ignore("unsafe_cast")
+
 	var hitbox: CollisionObject3D = target.get_node(values["hitbox"] as String)
 	hitbox.collision_layer = hitbox.collision_layer | 2
 
 	var grabber_info: Grabber.GrabberInfo = Grabber.GrabberInfo.new()
 	grabber_info.is_valid = true
-	@warning_ignore("unsafe_cast")
+
 	grabber_info.max_grab_distance = values["max_grab_distance"] as float
 	grabber_info.target = target
 
 	if values.has("snap_offset_position") and values.has("snap_offset_rotation"):
-		@warning_ignore("unsafe_cast")
 		grabber_info.snap_offset_position = values["snap_offset_position"] as Vector3
-		@warning_ignore("unsafe_cast")
+
 		grabber_info.snap_offset_rotation = values["snap_offset_rotation"] as Vector3
 
-	@warning_ignore("unsafe_cast")
 	if values.has("highlight_mesh"):
-		@warning_ignore("unsafe_cast")
 		if !PathHelper.is_path_good(target, root, values["highlight_mesh"] as String):
 			return
 
-		@warning_ignore("unsafe_cast")
 		var highlight_mesh: MeshInstance3D = target.get_node(values["highlight_mesh"] as String)
 
 		var new_node: Highlighter = Highlighter.new()
@@ -59,7 +53,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 			values["version"] = "2"
 			return perform_migrations(values)
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

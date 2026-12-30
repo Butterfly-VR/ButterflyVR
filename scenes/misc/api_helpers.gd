@@ -23,7 +23,6 @@ static func get_username(uuid: UUID) -> String:
 			push_warning("user with id %s does not exist" % uuid)
 			return "MissingUser"
 
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"error while getting username for user with id %s" % uuid.to_string(),
 			result[1] as int,

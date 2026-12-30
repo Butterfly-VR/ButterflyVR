@@ -47,7 +47,7 @@ func get_and_show_worlds(search_string: String, filters_untyped: Dictionary) -> 
 		var error_msg: Label = Label.new()
 		error_msg.text = "error while retriving worlds, please try again"
 		add_child(error_msg)
-		@warning_ignore("unsafe_cast")
+
 		MiscHelpers.log_request_error(
 			"error while retriving worlds",
 			result[1] as int,

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://boge1nluh75h"]
+
+[node name="Label" type="Label" unique_id=1957955443]
+offset_right = 40.0
+offset_bottom = 23.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 32
+text = "UNNAMED"
+autowrap_mode = 3

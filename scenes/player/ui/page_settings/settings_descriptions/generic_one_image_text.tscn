@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://cadhxcqtc6s12"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_xtiju"]
+size = Vector2(64, 64)
+
+[node name="Label" type="VBoxContainer" unique_id=1979116133]
+offset_right = 757.0
+offset_bottom = 407.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=318119789]
+layout_mode = 2
+size_flags_vertical = 3
+texture = SubResource("PlaceholderTexture2D_xtiju")
+expand_mode = 3
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="." unique_id=775922799]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 32
+text = "UNNAMED"
+autowrap_mode = 3

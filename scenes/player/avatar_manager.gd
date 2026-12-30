@@ -35,7 +35,6 @@ func _ready() -> void:
 		)
 
 		if !result[0]:
-			@warning_ignore("unsafe_cast")
 			MiscHelpers.log_request_error(
 				"error while getting avatar id",
 				result[1] as int,
@@ -99,7 +98,6 @@ func change_avatar(target_player: PackedByteArray, avatar: UUID) -> void:
 		)
 
 		if !result[0]:
-			@warning_ignore("unsafe_cast")
 			MiscHelpers.log_request_error(
 				"failed to update current avatar",
 				result[1] as int,

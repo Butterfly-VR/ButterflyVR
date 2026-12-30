@@ -11,7 +11,7 @@ func setup(
 	if target is not Label3D:
 		return
 	var handler: ObjectEventHandler = state.state["event_handler"]
-	@warning_ignore("unsafe_cast")
+
 	await handler.register_action(
 		ObjectEventHandler
 		.DisplayAction
@@ -31,7 +31,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 		current_version:
 			return values
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]

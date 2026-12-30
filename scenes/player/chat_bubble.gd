@@ -1,5 +1,7 @@
 extends Label3D
 
+const BASE_MESSAGE_SCALING:float = 0.002
+
 var fading: bool = false
 
 
@@ -16,6 +18,7 @@ func on_message(message: ChatBoxManager.Message) -> void:
 			contents = contents.left(100)
 			contents += "..."
 		text = contents
+		pixel_size = BASE_MESSAGE_SCALING * GlobalPersistanceHandler.register_value("settings", "ui", "3d_chatbox_ui_scale", 1.0)
 		transparency = 0
 		await get_tree().create_timer(3).timeout
 		fading = true

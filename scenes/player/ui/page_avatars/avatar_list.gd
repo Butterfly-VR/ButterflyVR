@@ -45,7 +45,7 @@ func get_and_show_avatars(search_string: String, filters: Dictionary[String, Str
 	if !result[0]:
 		var error_msg: Label = Label.new()
 		error_msg.text = "error while retriving avatars, please try again"
-		@warning_ignore("unsafe_cast")
+
 		MiscHelpers.log_request_error(
 			"error while retriving avatars",
 			result[1] as int,

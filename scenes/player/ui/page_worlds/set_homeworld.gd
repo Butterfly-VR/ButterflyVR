@@ -21,7 +21,6 @@ func _pressed() -> void:
 	)
 
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"failed to update homeworld",
 			result[1] as int,

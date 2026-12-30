@@ -21,7 +21,6 @@ func create(object: Dictionary[String, Variant], object_type: TypeHelper.ObjectT
 
 
 func get_image(object_type: TypeHelper.ObjectType) -> void:
-	@warning_ignore("unsafe_cast")
 	icon = ImageTexture.create_from_image(
 		await GlobalImageDownloadHandler.get_object(
 			UUID.from_String(object["id"] as String),

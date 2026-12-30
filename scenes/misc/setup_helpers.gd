@@ -26,7 +26,6 @@ static func get_cck_markers() -> Array[CCKMarker]:
 	classes.assign(
 		class_paths.map(
 			func(path: String) -> CCKMarker:
-				@warning_ignore("unsafe_cast")
 				return (load(path) as GDScript).new() as CCKMarker,
 		)
 	)
@@ -75,7 +74,7 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 				for meta_item: StringName in node.get_meta_list():
 					if meta_item.split("_")[0] == marker.get_name():
 						var values: Dictionary[String, Variant] = { }
-						@warning_ignore("unsafe_cast")
+
 						values.assign(node.get_meta(meta_item) as Dictionary)
 						values = marker.perform_migrations(values)
 						@warning_ignore("redundant_await")
@@ -83,7 +82,7 @@ static func setup_object(root: Node, type: TypeHelper.ObjectType, state: SetupSt
 			else:
 				if node.has_meta(marker.get_name()):
 					var values: Dictionary[String, Variant] = { }
-					@warning_ignore("unsafe_cast")
+
 					values.assign(node.get_meta(marker.get_name()) as Dictionary)
 					values = marker.perform_migrations(values)
 					@warning_ignore("redundant_await")
@@ -115,7 +114,6 @@ static func clean_paths(object: Object, root: Node, original_node: Node, state: 
 			or property["type"] == Variant.Type.TYPE_DICTIONARY
 		):
 			if object[property["name"]]:
-				@warning_ignore("unsafe_cast")
 				clean_property(
 					object[property["name"]],
 					object,
@@ -138,7 +136,6 @@ static func clean_property(
 
 	if property is NodePath:
 		if is_instance_of(object, Node):
-			@warning_ignore("unsafe_cast")
 			if !PathHelper.is_path_good(object as Node, root, property as NodePath):
 				push_warning(
 					"got invalid path %s in %s.%s.%s, freeing object."
@@ -146,7 +143,6 @@ static func clean_property(
 				)
 				object.free()
 		else:
-			@warning_ignore("unsafe_cast")
 			if !PathHelper.is_path_good(original_node, root, property as NodePath):
 				push_warning(
 					"got invalid path %s in %s.%s, freeing object."
@@ -156,20 +152,16 @@ static func clean_property(
 
 	elif is_instance_of(property, Object):
 		if property:
-			@warning_ignore("unsafe_cast")
 			clean_paths(property as Object, root, original_node, state)
 
 	elif property is Array:
-		@warning_ignore("unsafe_cast")
 		for sub: Variant in property as Array:
 			clean_property(sub, object, original_node, root, property_name, state)
 
 	elif property is Dictionary:
-		@warning_ignore("unsafe_cast")
 		for sub: Variant in (property as Dictionary).keys():
 			clean_property(sub, object, original_node, root, property_name, state)
 
-		@warning_ignore("unsafe_cast")
 		for sub: Variant in (property as Dictionary).values():
 			clean_property(sub, object, original_node, root, property_name, state)
 
@@ -245,7 +237,6 @@ static func setup_world(root: Node) -> WorldController:
 
 	var world: WorldController
 	if state.state.has("spawnpoint"):
-		@warning_ignore("unsafe_cast")
 		world = WorldController.setup(state.state["spawnpoint"] as Node3D)
 	else:
 		var spawn_node: Node3D = Node3D.new()
@@ -306,9 +297,11 @@ static func setup_avatar(root: Node, player: Player) -> void:
 			else:
 				var aabb: AABB = (node as VisualInstance3D).get_aabb()
 				combined_aabb = combined_aabb.merge(aabb)
-		
+
 		if node is NetworkedNode:
-			(node as NetworkedNode).owner_id = (GlobalAccountHandler.get_uuid_from_cache()).backing_storage
+			(node as NetworkedNode).owner_id = (
+				GlobalAccountHandler.get_uuid_from_cache()
+			).backing_storage
 
 	if state.state.has("ik_values"):
 		player.head_ik_target = state.state["ik_values"]["head_target"]

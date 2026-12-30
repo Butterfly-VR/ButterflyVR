@@ -24,5 +24,4 @@ func _get_value_type(_previous_value: Variant, idx: int) -> TypeHelper.Networked
 
 
 func _process_message(values: Array) -> void:
-	@warning_ignore("unsafe_cast")
 	avatar_changed.emit(values[0], UUID.from_bytes(values[1] as PackedByteArray))

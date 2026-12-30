@@ -228,7 +228,6 @@ class AnimationSetAction extends BaseAction:
 
 	func on_event(parameters: Array[Variant], _handler: ObjectEventHandler) -> void:
 		if !from_parameter:
-			@warning_ignore("unsafe_cast")
 			target.play(
 				animation,
 				-1,
@@ -240,7 +239,6 @@ class AnimationSetAction extends BaseAction:
 			)
 		else:
 			if parameters.size() > 0 and parameters[0] is String:
-				@warning_ignore("unsafe_cast")
 				target.play(
 					parameters[0] as String,
 					-1,
@@ -388,7 +386,7 @@ class LandTrigger extends BaseTrigger:
 
 class VelocityTrigger extends BaseTrigger:
 	var movement_source: MovementHandler
-	var last_input:Vector2
+	var last_input: Vector2
 
 
 	@warning_ignore("shadowed_variable_base_class")
@@ -414,7 +412,7 @@ class VelocityTrigger extends BaseTrigger:
 	func tick(handler: ObjectEventHandler) -> void:
 		if !movement_source:
 			return
-		
+
 		var input: Vector2 = movement_source.get_input_dir()
 		if movement_source.player_state != MovementHandler.Player_states.SPRINTING:
 			input /= 2
@@ -423,7 +421,7 @@ class VelocityTrigger extends BaseTrigger:
 			return
 
 		last_input = input
-		
+
 		var parameters: Array[Variant] = custom_parameters.duplicate()
 
 		parameters.push_back(input.rotated(deg_to_rad(180)))
@@ -432,15 +430,16 @@ class VelocityTrigger extends BaseTrigger:
 				push_error("invalid target %s" % target)
 				return
 			handler.new_event(handler.actions[target], parameters)
-			
+
 
 class InteractableTrigger extends BaseTrigger:
-	var interactable:Node
-	var setup_done:bool = false
-	
+	var interactable: Node
+	var setup_done: bool = false
+
+
 	@warning_ignore("shadowed_variable_base_class")
 	static func create(
-		interactable:Node,
+		interactable: Node,
 		active: bool,
 		custom_parameters: Array[Variant],
 		targets: Array[PackedByteArray],
@@ -455,12 +454,17 @@ class InteractableTrigger extends BaseTrigger:
 
 	func init(_handler: ObjectEventHandler) -> void:
 		return
-	
-	func on_interaction(player:PackedByteArray, interacted:Node, handler: ObjectEventHandler) -> void:
+
+
+	func on_interaction(
+		player: PackedByteArray,
+		interacted: Node,
+		handler: ObjectEventHandler,
+	) -> void:
 		if interactable == interacted:
-			var parameters:Array[Variant] = custom_parameters.duplicate()
+			var parameters: Array[Variant] = custom_parameters.duplicate()
 			parameters.push_back(player)
-			
+
 			for target: PackedByteArray in targets:
 				if !handler.actions.has(target):
 					push_error("invalid target %s" % target)
@@ -470,7 +474,9 @@ class InteractableTrigger extends BaseTrigger:
 
 	func tick(handler: ObjectEventHandler) -> void:
 		if !setup_done:
-			GlobalWorldHandler.current_world.interactable_handler.player_interacted.connect(on_interaction.bind(handler))
+			GlobalWorldHandler.current_world.interactable_handler.player_interacted.connect(
+				on_interaction.bind(handler)
+			)
 			setup_done = true
 
 #endregion

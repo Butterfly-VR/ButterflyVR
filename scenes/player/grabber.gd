@@ -1,12 +1,14 @@
 extends RayCast3D
 class_name Grabber
 
+
 class GrabberInfo:
-	var is_valid:bool = false
-	var max_grab_distance:float
-	var target:Node3D
-	var snap_offset_position:Vector3
-	var snap_offset_rotation:Vector3
+	var is_valid: bool = false
+	var max_grab_distance: float
+	var target: Node3D
+	var snap_offset_position: Vector3
+	var snap_offset_rotation: Vector3
+
 
 @onready var grab_target: Node3D = get_child(0)
 
@@ -34,7 +36,7 @@ func _physics_process(_delta: float) -> void:
 		force_raycast_update()
 		if is_colliding():
 			var collider: CollisionObject3D = get_collider()
-			
+
 			var collider_info: GrabberInfo = collider.get_meta("grabbable_info", GrabberInfo.new())
 			if collider_info.is_valid:
 				if collider_info.max_grab_distance >= 0 and \
@@ -57,7 +59,10 @@ func _physics_process(_delta: float) -> void:
 
 			grabbed_node = null
 			grab_target.position = Vector3.ZERO
-			grab_handler.send_message((GlobalAccountHandler.get_uuid_from_cache()).backing_storage, "")
+			grab_handler.send_message(
+				(GlobalAccountHandler.get_uuid_from_cache()).backing_storage,
+				"",
+			)
 
 
 func on_confirmed_grab(player: PackedByteArray, target: Node) -> void:

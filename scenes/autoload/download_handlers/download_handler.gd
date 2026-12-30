@@ -6,7 +6,6 @@ const MEGABYTE: int = 1024 * 1024
 const GIGABYTE: int = MEGABYTE * 1024
 
 var object_download_endpoint: String = "/api/v0/%s/%s/epck"
-var cache_size: int = GIGABYTE * 10
 var cache_file: String = "object_cache"
 var object_file_path: String = "user://objects/%s.epck"
 var backing_cache: LruCache
@@ -34,6 +33,7 @@ func on_destroy(uuid: String) -> void:
 
 
 func _init() -> void:
+	var cache_size:int = GIGABYTE * GlobalPersistanceHandler.register_value("settings", "cache", "cache_size", 10) * 0.9
 	backing_cache = LruCache.new_cache(cache_size, on_save, on_load, on_destroy)
 	backing_cache.load()
 
@@ -84,7 +84,6 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> PackedScene:
 			push_error("error message: %s" % error_message)
 		return null
 
-	@warning_ignore("unsafe_cast")
 	if !await preload_object(
 		id,
 		object_type_string,
@@ -95,7 +94,7 @@ func get_object(uuid: UUID, type: TypeHelper.ObjectType) -> PackedScene:
 		return null
 
 	var file: FileAccess = FileAccess.open(object_file_path % [id], FileAccess.READ)
-	@warning_ignore("unsafe_cast")
+
 	var object: PackedScene = await decrypt_and_load_object(
 		file,
 		type,
@@ -130,7 +129,6 @@ func preload_object(
 	# cache value didnt exist or was stale so we download
 	await download_object(id, object_type_string)
 
-	@warning_ignore("unsafe_cast")
 	backing_cache.push_front(id, updated_at as int, int(ceilf(object_size_kb as float / 1024)))
 	backing_cache.save()
 

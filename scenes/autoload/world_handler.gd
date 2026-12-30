@@ -28,7 +28,6 @@ func load_homeworld() -> void:
 	var values: Dictionary[String, Variant] = result[4]
 
 	if !result[0]:
-		@warning_ignore("unsafe_cast")
 		MiscHelpers.log_request_error(
 			"failed to aquire homeworld",
 			result[1] as int,
@@ -38,7 +37,6 @@ func load_homeworld() -> void:
 		await load_fallback_world()
 		return
 
-	@warning_ignore("unsafe_cast")
 	var homeworld: UUID = UUID.from_String(values["homeworld"] as String)
 
 	GlobalPersistanceHandler.save_value(

@@ -8,12 +8,11 @@ func setup(
 	state: SetupHelpers.SetupState,
 	root: Node,
 ) -> void:
-	@warning_ignore("unsafe_cast")
 	if !PathHelper.is_path_good(target, root, values["target"] as String):
 		return
 
 	var handler: ObjectEventHandler = state.state["event_handler"]
-	@warning_ignore("unsafe_cast")
+
 	await handler.register_action(
 		ObjectEventHandler
 		.AnimationSetAction
@@ -34,7 +33,6 @@ func perform_migrations(values: Dictionary[String, Variant]) -> Dictionary[Strin
 		current_version:
 			return values
 		_:
-			@warning_ignore("unsafe_cast")
 			push_error(
 				"had no valid migration for %s version %s. content may be broken" \
 						% [get_name(), values["version"] as String]
