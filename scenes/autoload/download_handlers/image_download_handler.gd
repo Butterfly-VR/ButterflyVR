@@ -34,7 +34,12 @@ func on_destroy(uuid: String) -> void:
 
 
 func _init() -> void:
-	var cache_size:int = GIGABYTE * GlobalPersistanceHandler.register_value("settings", "cache", "cache_size", 10) * 0.1
+	var cache_size: int = GIGABYTE * GlobalPersistanceHandler.register_value(
+		"settings",
+		"cache",
+		"cache_size",
+		10,
+	) * 0.1
 	backing_cache = LruCache.new_cache(cache_size, on_save, on_load, on_destroy)
 	backing_cache.load()
 

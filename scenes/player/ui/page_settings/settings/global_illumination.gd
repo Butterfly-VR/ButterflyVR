@@ -10,6 +10,7 @@ const SDFGI_PROBE_RAY_COUNT: Array[int] = [0, 1, 2]
 func get_key() -> String:
 	return "global_illumination"
 
+
 func get_catagory() -> String:
 	return "graphics"
 

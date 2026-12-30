@@ -6,7 +6,7 @@ func _init() -> void:
 	object_download_endpoint = "/api/v0/%s/%s/server"
 	cache_file = "server_cache"
 	object_file_path = "user://server_objects/%s.epck"
-	var cache_size:int = MEGABYTE * 200
+	var cache_size: int = MEGABYTE * 200
 
 	backing_cache = LruCache.new_cache(cache_size, on_save, on_load, on_destroy)
 	backing_cache.load()
