@@ -16,7 +16,12 @@ func get_values() -> Array[Variant]:
 
 
 func get_default_value() -> Variant:
-	return GlobalPersistanceHandler.register_value("settings", "graphics", "high_quality_ssr", false)
+	return GlobalPersistanceHandler.register_value(
+		"settings",
+		"graphics",
+		"high_quality_ssr",
+		false,
+	)
 
 
 func modify_description_scene(root: Control) -> void:

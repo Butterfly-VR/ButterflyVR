@@ -4,6 +4,7 @@ extends EnumSetting
 func get_key() -> String:
 	return "max_shadow_maps"
 
+
 func get_catagory() -> String:
 	return "graphics"
 
@@ -36,16 +37,13 @@ func apply_option(_index: int) -> void:
 			"graphics",
 			"shadow_prioritization",
 			"Normal",
-		) as String
+		)
+		as String
 	)
 	var max_shadow_maps: int = (
 		(
-			GlobalPersistanceHandler.register_value(
-				"settings",
-				"graphics",
-				"max_shadow_maps",
-				"64",
-			) as String
+			GlobalPersistanceHandler.register_value("settings", "graphics", "max_shadow_maps", "64")
+			as String
 		).to_int()
 	)
 

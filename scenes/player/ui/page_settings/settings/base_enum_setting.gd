@@ -1,7 +1,7 @@
 @abstract
 extends Setting
 class_name EnumSetting
-## Convenience base for dropdown settings. 
+## Convenience base for dropdown settings.
 ## Persisted by name under settings/%s/%s % [get_persist_catagory(), get_persist_key()].
 
 

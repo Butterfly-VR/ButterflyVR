@@ -6,6 +6,7 @@ const SIZES: Array[int] = [128, 256, 512, 1024]
 func get_key() -> String:
 	return "reflection_resolution"
 
+
 func get_catagory() -> String:
 	return "graphics"
 

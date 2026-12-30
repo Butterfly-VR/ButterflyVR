@@ -13,6 +13,7 @@ func get_key() -> String:
 func get_catagory() -> String:
 	return "graphics"
 
+
 func get_options() -> Array[String]:
 	return ["Very Low", "Low", "Medium", "High"]
 

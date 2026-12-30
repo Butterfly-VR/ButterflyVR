@@ -10,6 +10,7 @@ const FADEOUT_TO: Array[float] = [100.0, 300.0, 500.0]
 func get_key() -> String:
 	return "ssao"
 
+
 func get_catagory() -> String:
 	return "graphics"
 

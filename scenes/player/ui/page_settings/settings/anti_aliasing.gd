@@ -4,8 +4,10 @@ extends EnumSetting
 func get_key() -> String:
 	return "anti_aliasing"
 
+
 func get_catagory() -> String:
 	return "graphics"
+
 
 func get_options() -> Array[String]:
 	return ["Disabled", "MSAA 2x", "MSAA 4x", "MSAA 8x"]
