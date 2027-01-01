@@ -20,6 +20,8 @@ pub const MESSAGE_HEADER_SIZE: usize = BYTES2;
 pub const DGRAM_HEADER_SIZE: usize = BYTE;
 pub const OBJECT_HEADER_SIZE: usize = BYTES2;
 
+pub type NetNodesBitVec = BitVec<u64, Lsb0>;
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct NetNodesConnectionId {
     id_bytes: Rc<Vec<u8>>,
@@ -48,9 +50,9 @@ impl From<NetNodesConnectionId> for quiche::ConnectionId<'_> {
 pub fn handle_stream(
     stream: u64,
     peer: &NetNodesConnectionId,
-    previous_data: (&mut Option<usize>, &mut BitVec<u64, Lsb0>),
+    previous_data: (&mut Option<usize>, &mut NetNodesBitVec),
     networker: &mut ConnectionHandler,
-) -> Result<Vec<(BitVec<u64, Lsb0>, u16)>, NetNodesError> {
+) -> Result<Vec<(NetNodesBitVec, u16)>, NetNodesError> {
     let (previous_length_bytes, data) = previous_data;
     let mut result = Vec::new();
 
@@ -92,7 +94,7 @@ pub fn handle_stream(
 pub fn handle_datagrams(
     client_id: &NetNodesConnectionId,
     tick_number: &mut i8,
-    unapplied_packets: &mut BTreeMap<(i8, [u8; 16]), BitVec<u64, Lsb0>>,
+    unapplied_packets: &mut BTreeMap<(i8, [u8; 16]), NetNodesBitVec>,
     networker: &mut ConnectionHandler,
     random: &mut rand::rngs::SmallRng,
 ) {
@@ -148,8 +150,8 @@ pub enum InternalMessage {
     MessageHandlerIdAssign((u16, Gd<MessageHandler>)),
 }
 
-pub fn generate_internal_message(message: InternalMessage) -> BitVec<u64, Lsb0> {
-    let mut packet: BitVec<u64, Lsb0> = BitVec::new();
+pub fn generate_internal_message(message: InternalMessage) -> NetNodesBitVec {
+    let mut packet: NetNodesBitVec = BitVec::new();
     packet.extend(0u16.view_bits::<Lsb0>());
     match message {
         InternalMessage::ClientId(id) => {
@@ -158,8 +160,6 @@ pub fn generate_internal_message(message: InternalMessage) -> BitVec<u64, Lsb0> 
             let id: Vec<u64> = id.iter().map(|x| u64::from_le_bytes(*x)).collect();
 
             packet.extend(BitVec::<u64, Lsb0>::from_vec(id));
-
-            packet
         }
         InternalMessage::NetNodeIdAssign((node_id, node)) => {
             packet.push(true);
@@ -168,12 +168,10 @@ pub fn generate_internal_message(message: InternalMessage) -> BitVec<u64, Lsb0> 
 
             let path = get_node_path(node.upcast::<Node>());
 
-            packet.extend((path.len() as u32).view_bits::<Lsb0>());
+            packet.extend(u32::try_from(path.len()).unwrap().view_bits::<Lsb0>());
             for idx in path {
                 packet.extend(idx.view_bits::<Lsb0>());
             }
-
-            packet
         }
         InternalMessage::MessageHandlerIdAssign((handler_id, node)) => {
             packet.push(false);
@@ -182,14 +180,13 @@ pub fn generate_internal_message(message: InternalMessage) -> BitVec<u64, Lsb0> 
 
             let path = get_node_path(node.upcast::<Node>());
 
-            packet.extend((path.len() as u32).view_bits::<Lsb0>());
+            packet.extend(u32::try_from(path.len()).unwrap().view_bits::<Lsb0>());
             for idx in path {
                 packet.extend(idx.view_bits::<Lsb0>());
             }
-
-            packet
         }
     }
+    packet
 }
 
 pub fn decode_internal_message(
@@ -224,7 +221,7 @@ pub fn decode_internal_message(
             let Some(n) = node else {
                 return Err(NetNodesError::InvalidDatagram);
             };
-            if n.get_child_count() <= idx as i32 {
+            if n.get_child_count() <= idx {
                 return Err(NetNodesError::InvalidDatagram);
             }
             node = n.get_child_ex(idx).include_internal(true).done();

@@ -5,6 +5,7 @@ use crate::{
 };
 
 use bitvec::prelude::*;
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 
 /// A networked node that can be used to synchronize state between clients and the server.
@@ -38,7 +39,7 @@ impl NetworkedNode {
     /// Priority is calculated separately for each client, and the `client_id` parameter should be used to differentiate between clients.
     /// For example, you can divide a base priority value by the distance between the `NetworkedNode`
     /// and the client's character's position.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     pub fn get_server_priority(&self, clientid: PackedByteArray) -> i64 {
         panic!("node has no impl for get_server_priority.")
     }
@@ -48,7 +49,7 @@ impl NetworkedNode {
     /// The client will only send updates for nodes it owns, and this generally means the client will have
     /// sufficient bandwidth to send every node on every tick.
     /// This function should only matter in cases where the client is syncing many nodes to the server.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     pub fn get_client_priority(&self) -> i64 {
         panic!("node has no impl for get_client_priority.")
     }
@@ -57,14 +58,14 @@ impl NetworkedNode {
     /// This should always return every value that can be synced by the client, and any conditional values
     /// should be excluded when getting the types.
     /// the type of a value must always be an exact match (for example, a StringName cannot be accepted in place of a String)
-    #[func(virtual)]
+    #[godot_func(virtual)]
     pub fn get_networked_values(&self) -> VarArray {
         panic!("node has no impl for get_networked_values.")
     }
 
     /// Sets the networked values of this node from a VarArray.
     // TODO: Add more documentation.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     pub fn set_networked_values(&mut self, values: VarArray) {
         panic!("node has no impl for set_networked_values.")
     }
@@ -72,7 +73,7 @@ impl NetworkedNode {
     /// Determines how values from `get_networked_values` are encoded in the packet.
     /// Types are provided using the enum values. Encoding must be valid for the variant type.
     /// Called in a loop with incrementing `idx` until `End` is returned.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     fn get_networked_value_type(&self, idx: i64) -> NetworkedValueTypes {
         panic!("node has no impl for get_networked_values_type.")
     }
@@ -80,7 +81,7 @@ impl NetworkedNode {
     /// Called when the owner disconnects from the server.
     /// Default implementation does nothing, but can be overridden to handle cleanup.
     /// An example is the player's character, which deletes itself when the owner disconnects.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     pub fn on_owner_dc(&mut self) {}
 
     /// Generates a packet chunk containing the values from `get_networked_values`, encoding each value using the network value types.

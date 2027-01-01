@@ -1,6 +1,6 @@
 use crate::common::{
-    BYTES2, DGRAM_HEADER_SIZE, InternalMessage, MESSAGE_HEADER_SIZE, NetNodesConnectionId,
-    OBJECT_HEADER_SIZE, generate_internal_message,
+    BYTES2, DGRAM_HEADER_SIZE, InternalMessage, MESSAGE_HEADER_SIZE, NetNodesBitVec,
+    NetNodesConnectionId, OBJECT_HEADER_SIZE, generate_internal_message,
 };
 use crate::net_nodes::NetworkedNode;
 use crate::networker::{ConnectionHandler, NetNodesError};
@@ -26,7 +26,7 @@ pub struct NetNodeServer {
     networker: ConnectionHandler,
     // todo: add a way for MessageHandlers to mark old messages as irrelevant so we can discard them
     // right now this just grows forever
-    message_buffer: VecDeque<(BitVec<u64, Lsb0>, u64)>,
+    message_buffer: VecDeque<(NetNodesBitVec, u64)>,
     message_handlers: HashMap<u16, Gd<MessageHandler>>,
     current_tick: i8,
     last_netnode_id: u16,
@@ -43,7 +43,7 @@ impl NetNodeServer {
 
         let message = generate_internal_message(InternalMessage::NetNodeIdAssign((
             new_node.objectid,
-            new_node.to_gd().clone().upcast(),
+            new_node.to_gd().upcast(),
         )));
         self.queue_message(message, 0);
 
@@ -116,7 +116,7 @@ impl NetNodeServer {
         self.message_handlers.remove(&message_type);
     }
 
-    pub fn queue_message(&mut self, message: BitVec<u64, Lsb0>, stream: u64) {
+    pub fn queue_message(&mut self, message: NetNodesBitVec, stream: u64) {
         self.message_buffer.push_back((message, stream));
     }
 
@@ -226,27 +226,25 @@ impl NetNodeServer {
                         for (data, handler) in messages {
                             if handler == 0 {
                                 godot_error!("server got internal message after client_id");
+                            } else if let Some(handler) = self.message_handlers.get_mut(&handler) {
+                                let (values, types) = handler.bind_mut().handle_message(
+                                    &data,
+                                    &mut MESSAGE_HEADER_SIZE.clone(),
+                                    true,
+                                    true,
+                                );
+                                self.message_buffer.push_back((
+                                    MessageHandler::generate_packet(
+                                        &values,
+                                        &types,
+                                        handler.bind().message_id,
+                                    ),
+                                    stream,
+                                ));
                             } else {
-                                if let Some(handler) = self.message_handlers.get_mut(&handler) {
-                                    let (values, types) = handler.bind_mut().handle_message(
-                                        &data,
-                                        &mut MESSAGE_HEADER_SIZE.clone(),
-                                        true,
-                                        true,
-                                    );
-                                    self.message_buffer.push_back((
-                                        MessageHandler::generate_packet(
-                                            &values,
-                                            &types,
-                                            handler.bind().message_id,
-                                        ),
-                                        stream,
-                                    ));
-                                } else {
-                                    godot_error!(
-                                        "received a message but had no handler for it: {handler:?}"
-                                    );
-                                }
+                                godot_error!(
+                                    "received a message but had no handler for it: {handler:?}"
+                                );
                             }
                         }
                     }
@@ -593,13 +591,13 @@ struct ConnectedClient {
     uuid: [u8; 16],
     state: ClientSubState,
     bandwidth_budget_per_tick: usize,
-    incomplete_messages: HashMap<u64, (Option<usize>, BitVec<u64, Lsb0>)>,
+    incomplete_messages: HashMap<u64, (Option<usize>, NetNodesBitVec)>,
     message_buffer_position: usize,
     // the array here is to make each key unique
     // the BTree is sorted in *ascending* order, generally we should go through it in reverse
     // so that higher priority packets are sent first
     priorities: BTreeMap<(i64, [u8; 16]), Gd<NetworkedNode>>,
-    unapplied_packets: BTreeMap<(i8, [u8; 16]), BitVec<u64, Lsb0>>,
+    unapplied_packets: BTreeMap<(i8, [u8; 16]), NetNodesBitVec>,
     tick_number: i8,
 }
 

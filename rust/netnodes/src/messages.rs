@@ -1,9 +1,11 @@
 use crate::{
     NetNodeManager,
     common::MESSAGE_HEADER_SIZE,
+    common::NetNodesBitVec,
     serializer::{self, NetworkedValueTypes},
 };
 use bitvec::prelude::*;
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 
 /// A node for sending reliable, ordered messages over the network.
@@ -38,13 +40,13 @@ impl MessageHandler {
     /// `previous_value` is the value of the last decoded/encoded index, or `Nil` if this is the first value.
     /// This can be used to implement conditional decoding of values.
     /// If you skip a value when decoding, it is recommended to return `Nil` for that index.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     fn get_value_type(&mut self, previous_value: Variant, idx: i64) -> NetworkedValueTypes {
         unimplemented!()
     }
     /// This function applies the effects of a decoded message to the client/server.
     /// This is called after the message has been cleaned and therefore should trust the values in the message.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     fn process_message(&mut self, values: VarArray) {
         unimplemented!()
     }
@@ -53,13 +55,13 @@ impl MessageHandler {
     /// Removing, adding, or changing the types of values is not intended and will likely cause the message to fail to decode.
     /// A message failing to decode instantly stops the instance, as it could desync the client and server.
     /// by default, this function returns the values unchanged.
-    #[func(virtual)]
+    #[godot_func(virtual)]
     fn clean_message(&mut self, values: VarArray) -> VarArray {
         values
     }
     /// This should be called by a user-defined function to send a message to the network.
     /// It takes a set of values and types and then generates and sends a packet to the network.
-    #[func]
+    #[godot_func]
     fn send_message_final(&mut self, values: VarArray, types: Array<NetworkedValueTypes>) {
         if self.message_id == 0 {
             godot_error!("tried to send message with id 0");
@@ -135,7 +137,7 @@ impl MessageHandler {
         values: &VarArray,
         types: &Array<NetworkedValueTypes>,
         message_id: u16,
-    ) -> BitVec<u64, Lsb0> {
+    ) -> NetNodesBitVec {
         if values.len() != types.len() {
             godot_warn!(
                 "invalid call to generate_packet, length mismatch: values={:?} types={:?}",
@@ -145,7 +147,7 @@ impl MessageHandler {
             return BitVec::new();
         }
 
-        let mut packet: BitVec<u64, Lsb0> = BitVec::new();
+        let mut packet: NetNodesBitVec = BitVec::new();
         packet.extend(message_id.view_bits::<Lsb0>());
         for value in values.iter_shared().enumerate() {
             packet.extend(serializer::encode_with_known_type(

@@ -3,6 +3,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 use moka::{policy::EvictionPolicy, sync::Cache};
 use uuid::Uuid;
@@ -42,7 +43,7 @@ struct LruCache {
 #[godot_api]
 impl LruCache {
     /// Configures a new cache with the specified values.
-    #[func]
+    #[godot_func]
     fn new_cache(
         size_kb: i64,
         save_call: Callable,
@@ -70,7 +71,7 @@ impl LruCache {
         })
     }
 
-    #[func]
+    #[godot_func]
     fn process_destroy_queue(&mut self) {
         while let Some(dropped) = self.destructor_queue.lock().unwrap().pop_front() {
             self.on_destroy_call
@@ -78,7 +79,7 @@ impl LruCache {
         }
     }
 
-    #[func]
+    #[godot_func]
     fn push_front(&mut self, uuid: String, cache_time_utc: i64, size_kb: i64) {
         let Ok(key) = Uuid::try_parse(&uuid) else {
             godot_error!("uuid was not a valid UUID");
@@ -93,7 +94,7 @@ impl LruCache {
         );
     }
 
-    #[func]
+    #[godot_func]
     fn read(&mut self, uuid: String) -> Dictionary<GString, i64> {
         let Ok(key) = Uuid::try_parse(&uuid) else {
             godot_error!("uuid was not a valid UUID");
@@ -109,7 +110,7 @@ impl LruCache {
         }
     }
 
-    #[func]
+    #[godot_func]
     fn pop(&mut self, uuid: String) {
         let Ok(key) = Uuid::try_parse(&uuid) else {
             godot_error!("uuid was not a valid UUID");
@@ -118,7 +119,7 @@ impl LruCache {
         self.cache.invalidate(&key);
     }
 
-    #[func]
+    #[godot_func]
     fn save(&self) {
         let mut data: Dictionary<GString, AnyDictionary> = Dictionary::new();
         for (key, value) in self.cache.iter() {
@@ -130,7 +131,7 @@ impl LruCache {
         self.save_call.call(&[data.to_variant()]);
     }
 
-    #[func]
+    #[godot_func]
     fn load(&self) {
         let data = self.load_call.call(&[]);
 
@@ -175,8 +176,8 @@ impl LruCache {
             self.cache.insert(
                 key,
                 Pack {
-                    cache_time_utc: cache_time_utc,
-                    size_kb: size_kb,
+                    cache_time_utc,
+                    size_kb,
                 },
             );
         }

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use agones::{GameServer, Sdk};
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 use tokio::{
     runtime::{Builder, Runtime},
@@ -30,7 +31,7 @@ struct AgonesSDK {
 
 #[godot_api]
 impl AgonesSDK {
-    #[func]
+    #[godot_func]
     fn shutdown(&mut self) {
         self.runtime.block_on(async {
             self.sdk.get_or_init(AgonesSDK::init_sdk).await;
@@ -43,7 +44,7 @@ impl AgonesSDK {
         })
     }
     // does not actually get the full gameserver status, but if we need more info we can just implement it later
-    #[func]
+    #[godot_func]
     fn get_gameserver_status(&mut self) -> AnyDictionary {
         self.runtime.block_on(async {
             self.sdk.get_or_init(AgonesSDK::init_sdk).await;
@@ -88,7 +89,7 @@ impl AgonesSDK {
             "labels".to_string(),
             VarDictionary::from_iter(
                 labels
-                    .into_iter()
+                    .iter()
                     .map(|x| (x.0.to_variant(), x.1.to_godot().to_variant())),
             )
             .to_variant(),
@@ -103,7 +104,7 @@ impl AgonesSDK {
             "annotations".to_string(),
             VarDictionary::from_iter(
                 annotations
-                    .into_iter()
+                    .iter()
                     .map(|x| (x.0.to_variant(), x.1.to_godot().to_variant())),
             )
             .to_variant(),
@@ -123,7 +124,7 @@ impl AgonesSDK {
         sdk.ready().await.expect("failed to call ready");
         sdk
     }
-    #[func]
+    #[godot_func]
     fn set_annotation(&mut self, key: String, value: String) {
         self.runtime.block_on(async {
             self.sdk.get_or_init(AgonesSDK::init_sdk).await;

@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::{Read, Write};
 
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 use zstd::{Decoder, Encoder};
 
@@ -19,7 +20,7 @@ struct ZSTDCompressor {
 }
 #[godot_api]
 impl ZSTDCompressor {
-    #[func]
+    #[godot_func]
     fn compress_file_to_file(&mut self, input_path: String, output_path: String) -> bool {
         let Ok(mut input) = File::open(&input_path).inspect_err(|e| {
             godot_error!("error while opening input file: {}", e);
@@ -57,7 +58,7 @@ impl ZSTDCompressor {
         }
         true
     }
-    #[func]
+    #[godot_func]
     fn decompress_file_to_file(&mut self, input_path: String, output_path: String) -> bool {
         let Ok(mut input) = File::open(&input_path).inspect_err(|e| {
             godot_error!("error while opening input file: {}", e);

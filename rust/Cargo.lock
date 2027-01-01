@@ -23,6 +23,7 @@ name = "agones-godot-rs"
 version = "0.1.0"
 dependencies = [
  "agones",
+ "clippy_godot_func_attributes",
  "godot",
  "tokio",
 ]
@@ -294,6 +295,15 @@ dependencies = [
  "glob",
  "libc",
  "libloading",
+]
+
+[[package]]
+name = "clippy_godot_func_attributes"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -672,6 +682,7 @@ dependencies = [
 name = "godot-lru-rust"
 version = "0.1.0"
 dependencies = [
+ "clippy_godot_func_attributes",
  "godot",
  "moka",
  "uuid",
@@ -696,6 +707,7 @@ name = "godot-pass"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "clippy_godot_func_attributes",
  "godot",
 ]
 
@@ -703,6 +715,7 @@ dependencies = [
 name = "godot-rust-queue"
 version = "0.1.0"
 dependencies = [
+ "clippy_godot_func_attributes",
  "godot",
 ]
 
@@ -710,6 +723,7 @@ dependencies = [
 name = "godot-rust-zstd"
 version = "0.1.0"
 dependencies = [
+ "clippy_godot_func_attributes",
  "godot",
  "zstd",
 ]
@@ -1106,6 +1120,7 @@ dependencies = [
  "bitvec",
  "boring",
  "bytes",
+ "clippy_godot_func_attributes",
  "godot",
  "quiche",
  "rand 0.10.5",
@@ -1191,6 +1206,7 @@ dependencies = [
 name = "pck_checker"
 version = "0.1.0"
 dependencies = [
+ "clippy_godot_func_attributes",
  "godot",
  "nom 8.0.0",
  "strum",

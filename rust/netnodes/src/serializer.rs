@@ -1,4 +1,4 @@
-use crate::common::{BYTE, BYTES2, BYTES4, BYTES8};
+use crate::common::{BYTE, BYTES2, BYTES4, BYTES8, NetNodesBitVec};
 use bitvec::{field::BitField, prelude::*};
 use godot::prelude::*;
 
@@ -153,7 +153,7 @@ pub fn decode_with_known_type(
 pub fn encode_with_known_type(
     object: &Variant,
     object_type: NetworkedValueTypes,
-) -> BitVec<u64, Lsb0> {
+) -> NetNodesBitVec {
     match object_type {
         NetworkedValueTypes::End | NetworkedValueTypes::Nil => BitVec::new(),
         NetworkedValueTypes::Bool => {
@@ -199,7 +199,7 @@ pub fn encode_with_known_type(
         }
         NetworkedValueTypes::String => {
             let string = String::from_variant(object);
-            let length = string.len() as u32;
+            let length = u32::try_from(string.len()).unwrap();
             let mut bitvec = BitVec::with_capacity(BYTES4 + (BYTE * length as usize));
             bitvec.extend(length.view_bits::<Lsb0>());
             for char in string.bytes() {
@@ -209,7 +209,7 @@ pub fn encode_with_known_type(
         }
         NetworkedValueTypes::ByteArray => {
             let bytes = PackedByteArray::from_variant(object).to_vec();
-            let length = bytes.len() as u32;
+            let length = u32::try_from(bytes.len()).unwrap();
             let mut bitvec = BitVec::with_capacity(BYTES4 + (BYTE * length as usize));
             bitvec.extend(length.view_bits::<Lsb0>());
             for byte in bytes {

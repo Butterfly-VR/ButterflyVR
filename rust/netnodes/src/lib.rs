@@ -42,10 +42,11 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use crate::client::NetNodeClient;
+use crate::common::NetNodesBitVec;
 use crate::messages::MessageHandler;
 use crate::net_nodes::NetworkedNode;
 use crate::server::NetNodeServer;
-use bitvec::prelude::*;
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 
 struct MyExtension;
@@ -106,7 +107,7 @@ impl NetNodeManager {
         }
     }
 
-    #[func]
+    #[godot_func]
     fn is_running(&self) -> bool {
         matches!(self.inner, Inner::Server(_) | Inner::Client(_))
     }
@@ -119,7 +120,7 @@ impl NetNodeManager {
     /// If you do not need to associate the client with an external account, you can generate a random identifier for the account.
     /// Once `verify_client` is called, the client finishes the connection process and will be processed on the server.
     /// This is a server-only method.
-    #[func]
+    #[godot_func]
     fn get_unverified_client(&mut self) -> PackedByteArray {
         if let Inner::Server(ref mut server) = self.inner {
             server
@@ -139,7 +140,7 @@ impl NetNodeManager {
     /// If you do not need to associate the client with an external account, you can generate a random identifier for the account.
     /// Once this function is called, the client finishes the connection process and will be processed on the server.
     /// This is a server-only method.
-    #[func]
+    #[godot_func]
     fn verify_client(&mut self, identifier: PackedByteArray, uuid: PackedByteArray) {
         let Ok(identifier) = identifier.to_vec().try_into() else {
             godot_error!(
@@ -168,7 +169,7 @@ impl NetNodeManager {
 
     /// Reject a client that tries to send an invalid identifier, the client will be disconnected and added to the blocklist.
     /// The blocklist will prevent the client from connecting until the block expires.
-    #[func]
+    #[godot_func]
     fn reject_client(&mut self, identifier: PackedByteArray) {
         let Ok(identifier) = identifier.to_vec().try_into() else {
             godot_error!(
@@ -187,7 +188,7 @@ impl NetNodeManager {
     }
 
     /// retrieves the list of registered NetworkedNodes.
-    #[func]
+    #[godot_func]
     fn get_networked_nodes(&self) -> Array<Gd<NetworkedNode>> {
         match self.inner {
             Inner::Client(ref client) => client.get_networked_nodes().to_godot(),
@@ -202,15 +203,15 @@ impl NetNodeManager {
     /// Retrieves the highest RTT (round-trip time) in milliseconds for the current connection.
     /// For the client this is the current RTT, for the server this is the current highest RTT of all connected clients.
     /// Returns -1 if no connection is established, a RTT is not yet available, or another error occurs.
-    #[func]
-    fn get_highest_rtt_millis(&self) -> i32 {
+    #[godot_func]
+    fn get_highest_rtt_millis(&self) -> i64 {
         match self.inner {
             Inner::Client(ref client) => client
                 .get_connection_rtt()
-                .map(|x| Duration::as_secs(&x) as i32),
+                .map(|x| Duration::as_secs(&x).cast_signed()),
             Inner::Server(ref server) => server
                 .get_highest_connection_rtt()
-                .map(|x| Duration::as_secs(&x) as i32),
+                .map(|x| Duration::as_secs(&x).cast_signed()),
             Inner::None => {
                 godot_error!("called get_highest_rtt_millis but no client or server is running");
                 None
@@ -222,7 +223,7 @@ impl NetNodeManager {
     /// Returns the UUID of any clients that have joined the server since the last call to this method.
     /// These clients have finished joining.
     /// This is a server-only method.
-    #[func]
+    #[godot_func]
     fn get_new_joins(&mut self) -> Array<PackedByteArray> {
         if let Inner::Server(ref mut server) = self.inner {
             server
@@ -239,7 +240,7 @@ impl NetNodeManager {
     /// Returns the UUID of any clients that have left the server since the last call to this method.
     /// These clients have no active connection.
     /// This is a server-only method.
-    #[func]
+    #[godot_func]
     fn get_dc_clients(&mut self) -> Array<PackedByteArray> {
         if let Inner::Server(ref mut server) = self.inner {
             server
@@ -257,7 +258,7 @@ impl NetNodeManager {
     /// The uuid and identifier should correspond to a uuid and identifier combo from an external server.
     /// If the server does not require an associated account, you may generate both randomly.
     /// Once this function is called, client only and generic networking api methods become available. but it may still take some time to connect.
-    #[func]
+    #[godot_func]
     fn start_client(
         &mut self,
         server_ip: String,
@@ -290,7 +291,7 @@ impl NetNodeManager {
 
     /// Starts a server on the given port. The server will always bind to `0.0.0.0`.
     /// Once this function is called, server only and generic networking api methods become available. but it may still take some time for any clients to connect.
-    #[func]
+    #[godot_func]
     fn start_server(&mut self, bind_port: u16) {
         self.inner = Inner::Server(NetNodeServer::new(bind_port));
     }
@@ -299,7 +300,7 @@ impl NetNodeManager {
     /// This is a 'graceful' stop, the client will inform the server before disconnecting,
     /// and the server will wait for all clients to disconnect before stopping.
     /// To forcibly stop a client or server, call [`kill`] instead.
-    #[func]
+    #[godot_func]
     fn stop(&mut self) {
         match self.inner {
             Inner::Client(ref mut client) => {
@@ -315,28 +316,28 @@ impl NetNodeManager {
 
     /// Immediately stops the server or client, deleting associated resources.
     /// A connected client or server will not be notified of the disconnection.
-    #[func]
+    #[godot_func]
     fn kill(&mut self) {
         self.inner = Inner::None;
     }
 
     /// Returns `true` if the node is a server, false if it is a client or not connected.
-    #[func]
+    #[godot_func]
     pub fn is_server(&self) -> bool {
         matches!(self.inner, Inner::Server(_))
     }
 
-    #[func]
+    #[godot_func]
     pub fn has_disconnected(&self) -> bool {
         matches!(&self.inner, Inner::Client(client) if client.has_disconnected())
     }
 
     /// Returns the number of players currently connected to the server.
     /// This is a server-only method.
-    #[func]
-    fn get_player_count(&self) -> i32 {
+    #[godot_func]
+    fn get_player_count(&self) -> i64 {
         if let Inner::Server(server) = &self.inner {
-            server.get_player_count() as i32
+            i64::try_from(server.get_player_count()).unwrap()
         } else {
             godot_error!("tried to get_player_count but we are not a server");
             0
@@ -378,7 +379,7 @@ impl NetNodeManager {
         }
     }
 
-    fn queue_message(&mut self, message: BitVec<u64, Lsb0>, stream: u64) {
+    fn queue_message(&mut self, message: NetNodesBitVec, stream: u64) {
         match &mut self.inner {
             Inner::Client(client) => client.queue_message(message, stream),
             Inner::Server(server) => server.queue_message(message, stream),

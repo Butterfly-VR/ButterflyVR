@@ -1,3 +1,4 @@
+#![allow(clippy::all)]
 use strum_macros::{Display, EnumIter};
 
 #[derive(EnumIter, Display)]

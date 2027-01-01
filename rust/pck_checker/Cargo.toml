@@ -8,6 +8,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 godot = "0.5.6"
+clippy_godot_func_attributes = { path = "../clippy_godot_func_attributes" }
 nom = "8.0.0"
 strum = "0.28.0"
 strum_macros = "0.28.0"
