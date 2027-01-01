@@ -1,5 +1,6 @@
 use argon2::Argon2;
 use argon2::Params;
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 
 struct MyExtension;
@@ -17,7 +18,7 @@ struct Argon2Hasher {
 #[godot_api]
 impl Argon2Hasher {
     /// hashes the given input using Argon2id
-    #[func]
+    #[godot_func]
     fn hash(
         &mut self,
         memory_usage_mb: u32,

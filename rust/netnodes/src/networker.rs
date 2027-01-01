@@ -1,4 +1,3 @@
-use bitvec::order::Lsb0;
 use bitvec::vec::BitVec;
 use boring::asn1::Asn1Integer;
 use boring::asn1::Asn1Time;
@@ -38,7 +37,7 @@ use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::thread::{self};
 use std::time::{Duration, Instant};
 
-use crate::common::NetNodesConnectionId;
+use crate::common::{NetNodesBitVec, NetNodesConnectionId};
 
 pub const MAX_DATAGRAM_SIZE: usize = 1350;
 const PACKET_QUEUE_CAPACITY: usize = 1024;
@@ -62,7 +61,7 @@ impl Error for NetNodesError {}
 
 impl Display for NetNodesError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}", self)
+        write!(f, "{self:?}")
     }
 }
 
@@ -80,15 +79,18 @@ impl PartialEq for NetNodesError {
             | (Self::SocketError(_), Self::SocketError(_)) => true,
 
             (Self::NotSupported, _)
-            | (_, Self::PeerNotFound)
-            | (_, Self::Disconnected)
-            | (_, Self::BufferFull)
-            | (_, Self::InvalidDatagramLength)
-            | (_, Self::InvalidDatagram)
-            | (_, Self::ThreadPanic)
-            | (_, Self::QuicheError(_))
-            | (_, Self::SocketError(_))
-            | (_, Self::NotSupported) => false,
+            | (
+                _,
+                Self::PeerNotFound
+                | Self::Disconnected
+                | Self::BufferFull
+                | Self::InvalidDatagramLength
+                | Self::InvalidDatagram
+                | Self::ThreadPanic
+                | Self::QuicheError(_)
+                | Self::SocketError(_)
+                | Self::NotSupported,
+            ) => false,
         }
     }
 }
@@ -183,10 +185,8 @@ impl UDPListener {
         excessive_pacing_notifier_tx: SyncSender<()>,
         socket: Arc<UdpSocket>,
     ) -> NetworkerThread {
-        let socket_ref = socket.clone();
-
         thread::spawn(move || {
-            Self::sending_thread(&send_rx, &excessive_pacing_notifier_tx, &socket_ref)
+            Self::sending_thread(&send_rx, &excessive_pacing_notifier_tx, &socket)
         })
     }
 
@@ -289,7 +289,7 @@ impl UDPListener {
                 let (packet, info) = delayed_packets.front().unwrap();
                 // windows rejects send_to on connected sockets, use send instead
                 if socket.peer_addr().is_ok() {
-                    match socket.send(&packet) {
+                    match socket.send(packet) {
                         Ok(result) => {
                             delayed_packets.pop_front();
                             result
@@ -305,7 +305,7 @@ impl UDPListener {
                         }
                     };
                 } else {
-                    match socket.send_to(&packet, info.to) {
+                    match socket.send_to(packet, info.to) {
                         Ok(result) => {
                             delayed_packets.pop_front();
                             result
@@ -410,7 +410,7 @@ type ServerState = (
 
 #[derive(Debug)]
 enum HandlerType {
-    Server(ServerState),
+    Server(Box<ServerState>),
     Client(Box<PeerConnection>),
 }
 
@@ -502,7 +502,7 @@ impl ConnectionHandler {
                         godot_error!("Max client connections reached");
                         continue;
                     }
-                    entry.insert(Self::create_client(source_addr, hdr.dcid, listener)?)
+                    entry.insert(Self::create_client(source_addr, &hdr.dcid, listener)?)
                 }
             };
             Self::recv_packet(source_addr, packet, client, listener.bind_addr)?;
@@ -599,7 +599,7 @@ impl ConnectionHandler {
 
     fn create_client(
         source_addr: SocketAddr,
-        dcid: quiche::ConnectionId,
+        dcid: &quiche::ConnectionId,
         listener: &UDPListener,
     ) -> Result<PeerConnection, NetNodesError> {
         let scid = NetNodesConnectionId::from(dcid.clone());
@@ -773,11 +773,11 @@ impl ConnectionHandler {
         &mut self,
         peer: &NetNodesConnectionId,
         stream_id: u64,
-        mut data: BitVec<u64, Lsb0>,
+        mut data: NetNodesBitVec,
     ) -> std::result::Result<(), NetNodesError> {
         data.set_uninitialized(false);
 
-        let data_len = data.len().next_multiple_of(8) / 8;
+        let data_len = data.len().div_ceil(8);
 
         let data: Vec<u8> = data
             .into_vec()
@@ -806,16 +806,14 @@ impl ConnectionHandler {
         stream_id: u64,
         data: &[u8],
     ) -> std::result::Result<(), NetNodesError> {
-        let size: u64 = data.len() as u64;
-
-        match conn.conn.stream_writable(stream_id, size as usize) {
+        match conn.conn.stream_writable(stream_id, data.len()) {
             Ok(true) | Err(quiche::Error::InvalidStreamState(_)) => {}
             Ok(false) => return Err(NetNodesError::BufferFull),
             Err(e) => return Err(NetNodesError::QuicheError(e)),
         }
 
         conn.conn
-            .stream_send(stream_id, &size.to_le_bytes(), false)?;
+            .stream_send(stream_id, &(data.len() as u64).to_le_bytes(), false)?;
 
         match conn.conn.stream_send(stream_id, data, false) {
             Ok(length) => {
@@ -836,7 +834,7 @@ impl ConnectionHandler {
         peer: &NetNodesConnectionId,
         stream_id: u64,
         chunk_length_bytes: usize,
-    ) -> std::result::Result<BitVec<u64, Lsb0>, NetNodesError> {
+    ) -> std::result::Result<NetNodesBitVec, NetNodesError> {
         let mut buf = BytesMut::zeroed(chunk_length_bytes);
         let recv_length: usize;
 
@@ -844,21 +842,11 @@ impl ConnectionHandler {
             HandlerType::Client(ref mut c) => {
                 let peer: ConnectionId = peer.into();
                 debug_assert_eq!(peer, c.id);
-                match Self::recv_inner(c, stream_id, &mut buf) {
-                    Ok(length) => {
-                        recv_length = length;
-                    }
-                    Err(e) => return Err(e),
-                }
+                recv_length = Self::recv_inner(c, stream_id, &mut buf)?;
             }
             HandlerType::Server(ref mut s) => {
                 if let Some(peer) = s.0.get_mut(peer) {
-                    match Self::recv_inner(peer, stream_id, &mut buf) {
-                        Ok(length) => {
-                            recv_length = length;
-                        }
-                        Err(e) => return Err(e),
-                    }
+                    recv_length = Self::recv_inner(peer, stream_id, &mut buf)?;
                 } else {
                     return Err(NetNodesError::PeerNotFound);
                 }
@@ -886,21 +874,11 @@ impl ConnectionHandler {
             HandlerType::Client(ref mut c) => {
                 let peer: ConnectionId = peer.into();
                 debug_assert_eq!(peer, c.id);
-                match Self::recv_inner(c, stream_id, &mut buf) {
-                    Ok(length) => {
-                        recv_length = length;
-                    }
-                    Err(e) => return Err(e),
-                }
+                recv_length = Self::recv_inner(c, stream_id, &mut buf)?;
             }
             HandlerType::Server(ref mut s) => {
                 if let Some(peer) = s.0.get_mut(peer) {
-                    match Self::recv_inner(peer, stream_id, &mut buf) {
-                        Ok(length) => {
-                            recv_length = length;
-                        }
-                        Err(e) => return Err(e),
-                    }
+                    recv_length = Self::recv_inner(peer, stream_id, &mut buf)?;
                 } else {
                     return Err(NetNodesError::PeerNotFound);
                 }
@@ -912,7 +890,7 @@ impl ConnectionHandler {
         Ok(buf.to_vec())
     }
 
-    fn packet_to_bits(buf: &Bytes) -> Result<BitVec<u64, Lsb0>, NetNodesError> {
+    fn packet_to_bits(buf: &Bytes) -> Result<NetNodesBitVec, NetNodesError> {
         const CHUNK_REQUIRED_ALIGNMENT: usize = 8;
 
         if !buf.len().is_multiple_of(CHUNK_REQUIRED_ALIGNMENT) {
@@ -943,7 +921,7 @@ impl ConnectionHandler {
     pub fn send_datagram(
         &mut self,
         peer: &NetNodesConnectionId,
-        mut data: BitVec<u64, Lsb0>,
+        mut data: NetNodesBitVec,
     ) -> std::result::Result<(), NetNodesError> {
         data.set_uninitialized(false);
 
@@ -959,10 +937,12 @@ impl ConnectionHandler {
                 debug_assert_eq!(peer, c.id);
                 Self::send_dgram_inner(c, data)
             }
-            HandlerType::Server(ref mut s) => s.0.get_mut(peer).map_or_else(
-                || Err(NetNodesError::PeerNotFound),
-                |peer| Self::send_dgram_inner(peer, data),
-            ),
+            HandlerType::Server(ref mut s) => {
+                s.0.get_mut(peer)
+                    .map_or(Err(NetNodesError::PeerNotFound), |peer| {
+                        Self::send_dgram_inner(peer, data)
+                    })
+            }
         }
     }
 
@@ -981,7 +961,7 @@ impl ConnectionHandler {
     pub fn recv_datagram(
         &mut self,
         peer: &NetNodesConnectionId,
-    ) -> std::result::Result<BitVec<u64, Lsb0>, NetNodesError> {
+    ) -> std::result::Result<NetNodesBitVec, NetNodesError> {
         let mut dgram = match self.handler {
             HandlerType::Client(ref mut c) => {
                 let peer: ConnectionId = peer.into();
@@ -1045,13 +1025,13 @@ impl ConnectionHandler {
         );
 
         #[cfg(target_os = "linux")]
-        let qlog_path = format!("/tmp/butterfly-client.qlog");
+        let qlog_path = "/tmp/butterfly-client.qlog";
 
         match std::fs::OpenOptions::new()
             .write(true)
             .create(true)
             .truncate(true)
-            .open(&qlog_path)
+            .open(qlog_path)
         {
             Ok(file) => {
                 #[cfg(debug_assertions)]
@@ -1079,7 +1059,7 @@ impl ConnectionHandler {
 
     pub fn new_server(target_port: u16) -> Self {
         Self {
-            handler: HandlerType::Server((
+            handler: HandlerType::Server(Box::new((
                 HashMap::new(),
                 HashMap::new(),
                 ring::hmac::Key::generate(
@@ -1087,7 +1067,7 @@ impl ConnectionHandler {
                     &ring::rand::SystemRandom::new(),
                 )
                 .unwrap(),
-            )),
+            ))),
             listener: UDPListener::new_server(SocketAddr::new(
                 "0.0.0.0".parse().unwrap(),
                 target_port,

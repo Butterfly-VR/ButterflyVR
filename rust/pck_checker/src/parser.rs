@@ -113,7 +113,7 @@ impl TSCNParser {
             godot_warn!("failed to extend buffer");
             return false;
         }
-        if self.buffer.len() == 0 {
+        if self.buffer.is_empty() {
             return true;
         }
 
@@ -171,7 +171,7 @@ impl TSCNParser {
         }
     }
     fn parse_scene_header(slice: &mut &[u8], state: &mut ParserState) -> Option<bool> {
-        let Ok(str_slice) = str::from_utf8(&slice) else {
+        let Ok(str_slice) = str::from_utf8(slice) else {
             // either file is malformed or a character got cut off at the end of the slice
             // if malformed will error out once buffer is filled or file is fully read
             return None;
@@ -186,11 +186,11 @@ impl TSCNParser {
         let (str_slice, _) = handle_incomplete!(result);
 
         *state = ParserState::ObjectHeader;
-        *slice = &slice[slice.len() - str_slice.as_bytes().len()..];
+        *slice = &slice[slice.len() - str_slice.len()..];
         Some(true)
     }
     fn parse_object_header(slice: &mut &[u8], state: &mut ParserState) -> Option<bool> {
-        let Ok(str_slice) = str::from_utf8(&slice) else {
+        let Ok(str_slice) = str::from_utf8(slice) else {
             // either file is malformed or a character got cut off at the end of the slice
             // if malformed will error out once buffer is filled or file is fully read
             return None;
@@ -231,13 +231,13 @@ impl TSCNParser {
                 }
 
                 *state = ParserState::ObjectValue;
-                *slice = &slice[slice.len() - str_slice.as_bytes().len()..];
+                *slice = &slice[slice.len() - str_slice.len()..];
                 return Some(true);
             }
         }
     }
     fn parse_object_key_value(slice: &mut &[u8], state: &mut ParserState) -> Option<bool> {
-        let Ok(str_slice) = str::from_utf8(&slice) else {
+        let Ok(str_slice) = str::from_utf8(slice) else {
             // either file is malformed or a character got cut off at the end of the slice
             // if malformed will error out once buffer is filled or file is fully read
             return None;
@@ -251,7 +251,7 @@ impl TSCNParser {
             // dont update str_slice since header parsing expects leading [
             Ok((_, _)) => {
                 *state = ParserState::ObjectHeader;
-                *slice = &slice[slice.len() - str_slice.as_bytes().len()..];
+                *slice = &slice[slice.len() - str_slice.len()..];
                 return Some(true);
             }
             Err(nom::Err::Incomplete(_)) => {
@@ -278,8 +278,8 @@ impl TSCNParser {
 
         let (str_slice, _) = handle_incomplete!(Self::parse_value.parse(str_slice));
 
-        *slice = &slice[slice.len() - str_slice.as_bytes().len()..];
-        return Some(true);
+        *slice = &slice[slice.len() - str_slice.len()..];
+        Some(true)
     }
 
     fn parse_value(slice: &str) -> IResult<&str, &str> {
@@ -300,12 +300,11 @@ impl TSCNParser {
                 streaming::tag("\""),
             ),
             streaming::take_till(|x: char| {
-                if last.get() != '\\' {
-                    if x == '"' {
-                        last.set(' ');
-                        return true;
-                    }
+                if last.get() != '\\' && x == '"' {
+                    last.set(' ');
+                    return true;
                 }
+
                 // ignore escaped \ when checking for escaped " (otherwise \\" escapes the " too")
                 if x == '\\' && last.get() == '\\' {
                     last.set(' ');
@@ -476,11 +475,9 @@ impl TSCNParser {
             sequence::delimited(
                 streaming::tag(" type=\""),
                 streaming::take_till(|x: char| {
-                    if last.get() != '\\' {
-                        if x == '"' {
-                            last.set(' ');
-                            return true;
-                        }
+                    if last.get() != '\\' && x == '"' {
+                        last.set(' ');
+                        return true;
                     }
                     resource_type_cell.replace(resource_type_cell.take() + &x.to_string());
                     // ignore escaped \ when checking for escaped " (otherwise \\" parses as \\\")
@@ -500,11 +497,9 @@ impl TSCNParser {
                     streaming::tag(" id=\""),
                 )),
                 streaming::take_till(|x| {
-                    if last.get() != '\\' {
-                        if x == '"' {
-                            last.set(' ');
-                            return true;
-                        }
+                    if last.get() != '\\' && x == '"' {
+                        last.set(' ');
+                        return true;
                     }
                     // ignore escaped \ when checking for escaped " (otherwise \\" parses as \\\")
                     if x == '\\' && last.get() == '\\' {
@@ -541,7 +536,7 @@ impl TSCNParser {
             );
             self.buffer.clear();
         }
-        return result;
+        result
     }
 }
 

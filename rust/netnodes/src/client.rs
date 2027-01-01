@@ -1,6 +1,7 @@
 use crate::common::{self, MESSAGE_HEADER_SIZE, decode_internal_message};
 use crate::common::{
-    DGRAM_HEADER_SIZE, InternalMessage, OBJECT_HEADER_SIZE, generate_internal_message,
+    DGRAM_HEADER_SIZE, InternalMessage, NetNodesBitVec, OBJECT_HEADER_SIZE,
+    generate_internal_message,
 };
 use crate::messages::MessageHandler;
 use crate::net_nodes::NetworkedNode;
@@ -27,11 +28,11 @@ pub struct NetNodeClient {
     owned_nodes: Vec<(Gd<NetworkedNode>, i64)>,
     bandwidth_budget_per_tick: usize,
     // the array here is to make each key unique
-    unapplied_packets: BTreeMap<(i8, [u8; 16]), BitVec<u64, Lsb0>>,
-    incomplete_messages: HashMap<u64, (Option<usize>, BitVec<u64, Lsb0>)>,
-    waiting_messages: Vec<(BitVec<u64, Lsb0>, u16, u64)>,
-    waiting_internal_messages: Vec<(BitVec<u64, Lsb0>, u64)>,
-    message_buffer: VecDeque<(BitVec<u64, Lsb0>, u64)>,
+    unapplied_packets: BTreeMap<(i8, [u8; 16]), NetNodesBitVec>,
+    incomplete_messages: HashMap<u64, (Option<usize>, NetNodesBitVec)>,
+    waiting_messages: Vec<(NetNodesBitVec, u16, u64)>,
+    waiting_internal_messages: Vec<(NetNodesBitVec, u64)>,
+    message_buffer: VecDeque<(NetNodesBitVec, u64)>,
     message_handlers: HashMap<u16, Gd<MessageHandler>>,
     server_tick_number: i8,
     current_tick: i8,
@@ -48,7 +49,7 @@ enum ConnectionStatus {
 impl NetNodeClient {
     pub fn register_node(&mut self, new_node: &NetworkedNode) {
         if new_node.owner_id == self.uuid.to_vec().to_godot().to_packed_array() {
-            self.owned_nodes.push((new_node.to_gd().clone(), 0));
+            self.owned_nodes.push((new_node.to_gd(), 0));
         }
         self.networked_nodes.push(new_node.to_gd());
     }
@@ -80,7 +81,7 @@ impl NetNodeClient {
         &self.networked_nodes
     }
 
-    pub fn queue_message(&mut self, message: BitVec<u64, Lsb0>, stream: u64) {
+    pub fn queue_message(&mut self, message: NetNodesBitVec, stream: u64) {
         self.message_buffer.push_back((message, stream));
     }
 
@@ -123,7 +124,7 @@ impl NetNodeClient {
         self.connected = ConnectionStatus::Disconnected;
     }
 
-    pub fn has_disconnected(&self) -> bool {
+    pub const fn has_disconnected(&self) -> bool {
         matches!(self.connected, ConnectionStatus::Disconnected)
     }
 
@@ -381,7 +382,7 @@ impl NetNodeClient {
         }
 
         // sort ascendingly for consistency with the server's BTreeMap
-        owned_nodes.sort_by(|a, b| a.1.cmp(&b.1));
+        owned_nodes.sort_by_key(|a| a.1);
     }
     pub fn physics_process_inner(&mut self) {
         let tmp = self.networker.get_peers(true);

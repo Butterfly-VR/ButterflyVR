@@ -1,4 +1,5 @@
 use core::slice;
+use clippy_godot_func_attributes::godot_api;
 use godot::prelude::*;
 use std::{
     fs::File,
@@ -14,7 +15,9 @@ struct MyExtension;
 #[gdextension]
 unsafe impl ExtensionLibrary for MyExtension {}
 
-/// SAFETY: Implementers must have no invalid bit patterns. Or more explicitly:
+/// # Safety
+///
+/// Implementers must have no invalid bit patterns. Or more explicitly:
 /// For every possible byte sequence of length size_of::<T>(),
 /// that sequence is a valid representation of T.
 // yes technically a type with an empty Drop impl can be DirectlyReadable but not Copy.
@@ -76,7 +79,7 @@ pub struct PCKChecker {
 
 #[godot_api]
 impl PCKChecker {
-    #[func]
+    #[godot_func]
     pub fn is_pck_good(pck_path: String, object_type_string: String, uuid_string: String) -> bool {
         let mut pck = BufReader::new(unwrap_or_return!(File::open(pck_path), false, Result));
 
@@ -153,11 +156,11 @@ impl PCKChecker {
             unwrap_or_return!(pck.seek_relative(20), false, Result);
 
             // this should be the only 'important' file type
-            if path.to_lowercase().ends_with(".tscn") {
-                if !parser::check_tscn(file_base + offset, size, &mut pck) {
-                    godot_warn!("failed to parse tscn at path {:?}", path);
-                    return false;
-                }
+            if path.to_lowercase().ends_with(".tscn")
+                && !parser::check_tscn(file_base + offset, size, &mut pck)
+            {
+                godot_warn!("failed to parse tscn at path {:?}", path);
+                return false;
             }
         }
 

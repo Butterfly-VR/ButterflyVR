@@ -11,6 +11,7 @@ bitvec = "1.1.1"
 boring = "5.7.2"
 bytes = "1.12.2"
 godot = { version = "0.5.6", features = ["register-docs"] }
+clippy_godot_func_attributes = { path = "../clippy_godot_func_attributes" }
 quiche = { version = "0.30.2", features = ["boringssl-boring-crate", "qlog"], default-features = false }
 rand = "0.10.5"
 ring = "0.17.14"
